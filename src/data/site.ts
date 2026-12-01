@@ -12,6 +12,8 @@ export const site = {
   whatsapp: "6281294305862",
   whatsappMessage: "Hi Putra, Saya sudah melihat Portfolio kamu, bisa kita berdiskusi?.",
   cv: "/cv.pdf",
+  // Gaya kursor di desktop: 'ring' (titik + lingkaran berlabel), 'blend' (lingkaran pembalik warna), 'none' (bawaan browser)
+  cursor: "ring" as "ring" | "blend" | "none",
   cvFileName: "CV-Putra-Taufik-Syaharuddin.pdf", // nama file saat diunduh pengunjungss
 };
 

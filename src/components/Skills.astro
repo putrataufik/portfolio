@@ -15,7 +15,7 @@ const iconPath = (key?: string) => (key ? (icons as Record<string, { path: strin
 ---
 <section id="skills" class="bg-ink px-6 pb-14 pt-28 text-paper md:px-14">
   <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
-    <h2 class="font-display text-[clamp(72px,10.5vw,150px)] uppercase leading-[0.85]">Skills<span class="text-blue">.</span></h2>
+    <h2 data-split class="font-display text-[clamp(72px,10.5vw,150px)] uppercase leading-[0.85]">Skills<span class="text-blue">.</span></h2>
     <div class="mb-2.5 flex flex-col items-start gap-3 md:items-end">
       <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Highlight a category">
         {Object.entries(categories).map(([key, c]) => (
@@ -202,6 +202,32 @@ const iconPath = (key?: string) => (key ? (icons as Record<string, { path: strin
     });
 
     // Seret dan lempar dengan mouse atau jari
+        // Efek magnet: pil di dekat kursor tertarik ke arahnya (hanya mouse, bukan layar sentuh)
+    const magnet = { x: 0, y: 0, on: false };
+    if (matchMedia('(pointer: fine)').matches) {
+      arena.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const r = arena.getBoundingClientRect();
+        magnet.x = e.clientX - r.left;
+        magnet.y = e.clientY - r.top;
+        magnet.on = true;
+      });
+      arena.addEventListener('pointerleave', () => { magnet.on = false; });
+    }
+    const RADIUS = 220;   // jangkauan magnet (px)
+    const PULL = 0.002;  // kekuatan tarikan; gravitasi = 0.0011
+    Events.on(engine, 'beforeUpdate', () => {
+      if (!magnet.on) return;
+      for (const b of bodies) {
+        const dx = magnet.x - b.position.x;
+        const dy = magnet.y - b.position.y;
+        const d = Math.hypot(dx, dy);
+        if (d > RADIUS || d < 1) continue;
+        const k = (1 - d / RADIUS) * PULL * b.mass;
+        Body.applyForce(b, b.position, { x: (dx / d) * k, y: (dy / d) * k });
+      }
+    });
+
     const local = (e: PointerEvent) => {
       const r = arena.getBoundingClientRect();
       return { x: e.clientX - r.left, y: e.clientY - r.top };

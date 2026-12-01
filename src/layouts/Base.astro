@@ -7,6 +7,7 @@ import '@fontsource/jetbrains-mono/600.css';
 import '@fontsource/jetbrains-mono/700.css';
 import '../styles/global.css';
 import { site } from '../data/site';
+import Cursor from '../components/Cursor.astro';
 
 interface Props { title?: string; description?: string; theme?: string }
 const {
@@ -33,6 +34,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body class="font-sans antialiased overflow-x-hidden">
     <slot />
+    <Cursor />
     <script>
       // Teks dan kartu muncul saat di-scroll
       const io = new IntersectionObserver((entries) => {
@@ -41,6 +43,62 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         }
       }, { threshold: 0.15 });
       document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Judul section terungkap huruf per huruf saat di-scroll (elemen dengan data-split)
+      if (!still) {
+        const splitIo = new IntersectionObserver((entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) { e.target.classList.add('is-split-in'); splitIo.unobserve(e.target); }
+          }
+        }, { threshold: 0.4 });
+        document.querySelectorAll<HTMLElement>('[data-split]').forEach((el) => {
+          el.setAttribute('aria-label', el.textContent?.trim() ?? '');
+          let i = 0;
+          const wrap = (node: Node): Node[] => {
+            if (node.nodeType === Node.TEXT_NODE) {
+              return [...(node.textContent ?? '')].map((ch) => {
+                const outer = document.createElement('span');
+                outer.className = 'split-clip';
+                const inner = document.createElement('span');
+                inner.className = 'split-ch';
+                inner.style.setProperty('--i', String(i++));
+                inner.textContent = ch === ' ' ? '\u00A0' : ch;
+                outer.appendChild(inner);
+                return outer;
+              });
+            }
+            const outer = document.createElement('span');
+            outer.className = 'split-clip';
+            const el2 = node as HTMLElement;
+            el2.classList.add('split-ch');
+            el2.style.setProperty('--i', String(i++));
+            outer.appendChild(el2);
+            return [outer];
+          };
+          const parts = [...el.childNodes].flatMap((n) => wrap(n));
+          el.replaceChildren(...parts);
+          parts.forEach((p) => (p as HTMLElement).setAttribute('aria-hidden', 'true'));
+          el.classList.add('is-split');
+          splitIo.observe(el);
+        });
+      }
+
+      // Tombol magnetik: sedikit tertarik ke arah kursor (elemen dengan data-magnetic)
+      if (!still && matchMedia('(pointer: fine)').matches) {
+        document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
+          const strength = Number(el.dataset.magnetic) || 0.25;
+          el.style.transition = 'transform .35s cubic-bezier(.2,.7,.2,1)';
+          el.addEventListener('pointermove', (e) => {
+            const r = el.getBoundingClientRect();
+            const dx = e.clientX - (r.left + r.width / 2);
+            const dy = e.clientY - (r.top + r.height / 2);
+            el.style.transform = `translate(${(dx * strength).toFixed(1)}px, ${(dy * strength).toFixed(1)}px)`;
+          });
+          el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+        });
+      }
     </script>
   </body>
 </html>

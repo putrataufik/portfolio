@@ -41,3 +41,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
   [data-reveal] { opacity: 1; transform: none; }
   @view-transition { navigation: none; }
 }
+
+/* Judul section terungkap huruf per huruf (lihat data-split di Base.astro) */
+.split-clip { display: inline-block; overflow: hidden; vertical-align: top; }
+.is-split .split-ch { display: inline-block; transform: translateY(105%); }
+.is-split-in .split-ch { transform: none; transition: transform .8s cubic-bezier(.2,.7,.2,1); transition-delay: calc(var(--i) * 40ms); }

@@ -1,0 +1,69 @@
+---
+// Intro singkat (sekitar 1,6 detik) saat beranda pertama kali dibuka dalam satu sesi.
+// Klik untuk melewati. Tidak muncul untuk pengunjung yang memilih "kurangi gerakan".
+import { site } from '../data/site';
+const letters = site.shortName.toUpperCase().split('');
+---
+<div id="intro" class="intro" aria-hidden="true">
+  <div class="intro-panel">
+    <p class="intro-tag font-mono text-sm font-semibold">// portfolio · {site.location}</p>
+    <p class="intro-name font-display uppercase">
+      {letters.map((ch, i) => (
+        <span class="intro-clip"><span class="intro-ch" style={`--i:${i}`}>{ch === ' ' ? ' ' : ch}</span></span>
+      ))}
+    </p>
+    <div class="intro-bar"><span></span></div>
+  </div>
+  <div class="intro-wipe"></div>
+</div>
+
+<script is:inline>
+  // Dijalankan langsung saat halaman dibaca, sebelum tampil, supaya intro tidak berkedip.
+  (function () {
+    var el = document.getElementById('intro');
+    if (!el) return;
+    var seen = false;
+    try { seen = sessionStorage.getItem('intro-seen') === '1'; sessionStorage.setItem('intro-seen', '1'); } catch (e) {}
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (seen || still) { el.remove(); return; }
+    el.classList.add('is-on');
+    document.documentElement.classList.add('intro-lock');
+    var done = function () {
+      el.classList.add('is-out');
+      document.documentElement.classList.remove('intro-lock');
+      setTimeout(function () { el.remove(); }, 900);
+    };
+    var t = setTimeout(done, 1600);
+    el.addEventListener('click', function () { clearTimeout(t); done(); });
+  })();
+</script>
+
+<style>
+  .intro { display: none; }
+  .intro.is-on { display: block; position: fixed; inset: 0; z-index: 100; cursor: pointer; }
+  :global(html.intro-lock) { overflow: hidden; }
+
+  .intro-panel {
+    position: absolute; inset: 0; background: #111111; color: #EDEAE2;
+    display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 0 6vw;
+    transition: transform .8s cubic-bezier(.8, 0, .2, 1);
+  }
+  .intro-wipe {
+    position: absolute; inset: 0; background: #2F5BFF; transform: translateY(100%);
+    transition: transform .8s cubic-bezier(.8, 0, .2, 1) .05s;
+  }
+  .intro.is-out .intro-panel { transform: translateY(-100%); }
+  .intro.is-out .intro-wipe { transform: translateY(-100%); }
+
+  .intro-tag { color: #9A968C; opacity: 0; animation: intro-fade .5s ease .1s forwards; }
+  .intro-name { font-size: clamp(64px, 14vw, 220px); line-height: .9; display: flex; flex-wrap: wrap; }
+  .intro-clip { display: inline-block; overflow: hidden; }
+  .intro-ch { display: inline-block; transform: translateY(105%); animation: intro-up .7s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: calc(var(--i) * 45ms + 150ms); }
+  .intro-ch:nth-last-child(-n+1) { color: inherit; }
+  .intro-bar { height: 4px; width: min(420px, 60vw); background: #2A2A2A; }
+  .intro-bar span { display: block; height: 100%; width: 0; background: #2F5BFF; animation: intro-load 1.3s cubic-bezier(.6, 0, .3, 1) .2s forwards; }
+
+  @keyframes intro-up { to { transform: translateY(0); } }
+  @keyframes intro-fade { to { opacity: 1; } }
+  @keyframes intro-load { to { width: 100%; } }
+</style>

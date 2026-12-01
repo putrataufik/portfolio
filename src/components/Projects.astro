@@ -31,7 +31,7 @@ const heights = [
     class="flex flex-wrap items-end justify-between gap-4 border-b-[3px] border-ink pb-5"
     data-reveal
   >
-    <h2 class="font-display text-[clamp(72px,10.5vw,150px)] uppercase leading-[0.85]">
+    <h2 data-split class="font-display text-[clamp(72px,10.5vw,150px)] uppercase leading-[0.85]">
       Projects<span class="text-blue">.</span>
     </h2>
     <p class="mb-2.5 font-mono text-sm font-semibold text-muted">
@@ -45,6 +45,7 @@ const heights = [
       return (
         <a
           href={`/projects/${p.slug}/`}
+          data-cursor="View"
           class={`card flex flex-col gap-4 border-[3px] border-ink bg-card p-4.5 ${spans[i % spans.length]}`}
           data-reveal
         >
