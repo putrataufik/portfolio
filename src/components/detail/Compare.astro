@@ -1,87 +1,102 @@
 ---
-// Chatbot SOP: perbandingan cara konvensional dan RLM
-const questions = [
-  { label: 'How many days of annual leave do I get?', subs: [
-    ['How many leave days per year?', 'HR-02'], ['Which SOP covers leave?', 'HR-02'], ['Who must approve the request?', 'HR-02'] ] },
-  { label: 'How do I claim a reimbursement?', subs: [
-    ['Which costs can be reimbursed?', 'FIN-01'], ['What proof must be attached?', 'FIN-01'], ['How long until it is paid?', 'FIN-02'] ] },
-  { label: 'What should I do if my laptop is lost?', subs: [
-    ['Who do I report it to first?', 'IT-01'], ['How is my account secured?', 'IT-02'], ['How do I get a replacement?', 'IT-01'] ] },
+// Chatbot SOP: perbandingan RLM dan cara konvensional, memakai data asli dari skripsi.
+// Sumber: Tugas Akhir Putra Taufik Syaharuddin, Tabel 4.6, Bab V, dan Bab VI.
+
+// Contoh nyata satu pertanyaan (Tabel 4.6)
+const example = {
+  question: 'What is the optimum size for an Operation Theater?',
+  conv: { tokens: 23602, ms: 1629 },
+  rlm: { tokens: 6305, root: 2688, sub: 3617, ms: 14123 },
+};
+
+const rlmSteps = [
+  { n: '1', model: 'GPT-5-nano', text: 'Classifies the message: small talk or an SOP question.' },
+  { n: '2', model: 'GPT-5 · Root LM', text: 'Plans the search and filters the document inside a REPL environment.' },
+  { n: '3', model: 'GPT-5-mini · Sub-LM', text: 'Reads only the fragments that match each sub-question.' },
+  { n: '4', model: 'GPT-5 · Root LM', text: 'Combines the findings into one final answer.' },
 ];
-const docs = ['HR-01', 'HR-02', 'HR-03', 'FIN-01', 'FIN-02', 'IT-01', 'IT-02'];
+
+// Hasil 50 pertanyaan (Bab V dan VI)
+const totals = [
+  { label: 'Input tokens', conv: 1191349, rlm: 235484, fmt: (v: number) => v.toLocaleString('en-US') },
+  { label: 'Cost (USD)', conv: 3.075, rlm: 0.702, fmt: (v: number) => '$' + v.toFixed(3) },
+];
 const stats = [
-  ['[X]%', 'token difference, from the thesis results'],
-  ['2', 'methods compared on the same questions'],
-  ['9', 'unit test files'],
-  ['API', 'documented with Swagger'],
+  ['−80.23%', 'input tokens compared with the conventional method'],
+  ['−77.75%', 'operational cost, from $3.075 to $0.702'],
+  ['100%', 'accuracy on 50 questions, the same as conventional'],
+  ['p < 0.001', 'savings are statistically significant (Wilcoxon)'],
 ];
+const fmt = (n: number) => n.toLocaleString('en-US');
+const pct = (a: number, b: number) => `${Math.round((a / b) * 1000) / 10}%`;
 ---
-<section class="bg-ink px-6 py-28 text-paper md:px-14 md:py-32" data-compare data-list={JSON.stringify(questions)}>
+<section class="bg-ink px-6 py-28 text-paper md:px-14 md:py-32">
   <span class="font-mono text-sm font-bold uppercase text-sky">The interesting part · my thesis</span>
   <h2 class="mt-3.5 font-display text-[clamp(60px,8.4vw,120px)] uppercase leading-[0.88]">Two ways to answer,<br />measured<span class="text-blue">.</span></h2>
-  <p class="mt-7 max-w-[760px] text-xl leading-relaxed text-[#B9B4A8]">The conventional way sends every document to the model at once. A Recursive Language Model (RLM) breaks the question into sub-questions and reads only the parts it needs. Every answer logs its tokens and cost, so the two can be compared with numbers.</p>
+  <p class="mt-7 max-w-[780px] text-xl leading-relaxed text-[#B9B4A8]">The conventional way puts the whole SOP into every prompt. A Recursive Language Model (RLM) splits the question, searches the document step by step and reads only what it needs. Both ran side by side on every question, so each answer has two token logs to compare.</p>
 
-  <div class="mt-10 flex flex-wrap gap-3" role="group" aria-label="Pick a question">
-    {questions.map((q, i) => (
-      <button type="button" data-pick={i} aria-pressed={i === 0 ? 'true' : 'false'}
-        class="min-h-13 rounded-full border-2 border-paper px-5 text-[15px] font-bold aria-pressed:bg-paper aria-pressed:text-ink">{q.label}</button>
-    ))}
+  <!-- Contoh nyata -->
+  <div class="mt-12 flex justify-end">
+    <p class="max-w-[620px] rounded-[24px_24px_6px_24px] bg-blue px-5.5 py-4.5 text-[22px] font-bold text-white">{example.question}</p>
   </div>
+  <p class="mt-3 text-right font-mono text-xs font-bold uppercase text-[#9A968C]">Real question from the test · 70-page hospital SOP</p>
 
-  <div class="mt-9 flex justify-end">
-    <p data-q class="max-w-[620px] rounded-[24px_24px_6px_24px] bg-blue px-5.5 py-4.5 text-[22px] font-bold text-white">{questions[0].label}</p>
-  </div>
-
-  <div class="mt-7 grid grid-cols-1 gap-7 lg:grid-cols-2">
+  <div class="mt-8 grid grid-cols-1 gap-7 lg:grid-cols-2">
     <div class="flex flex-col gap-4 border-[3px] border-[#3A3A3A] p-6.5">
       <div class="flex items-baseline justify-between gap-3"><span class="font-display text-[44px] uppercase">Conventional</span><span class="font-mono text-[13px] font-bold text-[#9A968C]">1 big prompt</span></div>
-      <p class="rounded-[18px_18px_18px_6px] bg-[#1E1E1E] px-4.5 py-4 font-mono text-sm font-semibold leading-relaxed text-[#B9B4A8]">Send all 7 SOP documents + the question → model reads everything → one answer</p>
-      <div class="flex flex-wrap gap-2">{docs.map((d) => <span class="border-2 border-paper px-3 py-2 font-mono text-xs font-bold">{d}</span>)}</div>
-      <div class="mt-auto flex justify-between border-t border-[#3A3A3A] pt-4 font-mono text-sm font-bold"><span class="text-[#9A968C]">Tokens used</span><span>[X] tokens</span></div>
+      <p class="rounded-[18px_18px_18px_6px] bg-[#1E1E1E] px-4.5 py-4 font-mono text-sm font-semibold leading-relaxed text-[#B9B4A8]">The whole 70-page SOP + the question → GPT-5 reads everything → one answer</p>
+      <div class="mt-auto flex flex-col gap-2 border-t border-[#3A3A3A] pt-4 font-mono text-sm font-bold">
+        <div class="flex justify-between"><span class="text-[#9A968C]">Input tokens</span><span>{fmt(example.conv.tokens)}</span></div>
+        <div class="flex justify-between"><span class="text-[#9A968C]">Response time</span><span>{(example.conv.ms / 1000).toFixed(1)} s</span></div>
+      </div>
     </div>
     <div class="flex flex-col gap-4 border-[3px] border-sky p-6.5">
-      <div class="flex items-baseline justify-between gap-3"><span class="font-display text-[44px] uppercase text-sky">RLM</span><span class="font-mono text-[13px] font-bold text-[#9A968C]">split → answer → combine</span></div>
-      <div data-subs class="flex flex-col gap-4">
-        {questions[0].subs.map(([q, d], i) => (
-          <div class="flex items-start gap-3 rounded-[18px_18px_18px_6px] bg-[#1E1E1E] px-4 py-3.5">
-            <span class="pt-0.5 font-mono text-xs font-bold text-sky">{i + 1}</span>
-            <span class="flex-1 leading-snug">{q}</span>
-            <span class="border-2 border-sky px-2 py-1 font-mono text-[11px] font-bold text-sky">{d}</span>
-          </div>
+      <div class="flex items-baseline justify-between gap-3"><span class="font-display text-[44px] uppercase text-sky">RLM</span><span class="font-mono text-[13px] font-bold text-[#9A968C]">plan → read → combine</span></div>
+      <ol class="flex flex-col gap-3">
+        {rlmSteps.map((s) => (
+          <li class="flex flex-wrap items-start gap-x-3 gap-y-2 rounded-[18px_18px_18px_6px] bg-[#1E1E1E] px-4 py-3">
+            <span class="pt-0.5 font-mono text-xs font-bold text-sky">{s.n}</span>
+            <span class="min-w-0 flex-[1_1_200px] leading-snug">{s.text}</span>
+            <span class="whitespace-nowrap border-2 border-sky px-2 py-1 font-mono text-[11px] font-bold text-sky">{s.model}</span>
+          </li>
         ))}
+      </ol>
+      <div class="mt-auto flex flex-col gap-2 border-t border-[#3A3A3A] pt-4 font-mono text-sm font-bold">
+        <div class="flex justify-between"><span class="text-[#9A968C]">Input tokens</span><span class="text-sky">{fmt(example.rlm.tokens)} <span class="text-[#9A968C]">(root {fmt(example.rlm.root)} + sub {fmt(example.rlm.sub)})</span></span></div>
+        <div class="flex justify-between"><span class="text-[#9A968C]">Response time</span><span class="text-sky">{(example.rlm.ms / 1000).toFixed(1)} s</span></div>
       </div>
-      <div class="mt-auto flex justify-between border-t border-[#3A3A3A] pt-4 font-mono text-sm font-bold"><span class="text-[#9A968C]">Tokens used</span><span class="text-sky">[X] tokens</span></div>
     </div>
   </div>
 
-  <div class="mt-18 grid grid-cols-2 gap-6 lg:grid-cols-4">
+  <!-- Hasil keseluruhan -->
+  <h3 class="mt-24 font-display text-[clamp(40px,4.2vw,60px)] uppercase leading-none">Results on 50 questions</h3>
+  <div class="mt-8 grid grid-cols-2 gap-6 lg:grid-cols-4">
     {stats.map(([n, t]) => (
-      <div class="flex flex-col gap-1.5 border-t-[3px] border-sky pt-4"><span class="font-display text-6xl">{n}</span><span class="text-[#B9B4A8]">{t}</span></div>
+      <div class="flex flex-col gap-1.5 border-t-[3px] border-sky pt-4"><span class="font-display text-[clamp(44px,4.5vw,64px)]">{n}</span><span class="text-[#B9B4A8]">{t}</span></div>
     ))}
   </div>
-  <div class="mt-10 grid h-[300px] place-items-center border-2 border-dashed border-[#3A3A3A] px-4 text-center font-mono text-sm font-semibold text-[#9A968C]">[Chart: tokens per question, RLM vs conventional, from thesis data]</div>
-</section>
 
-<script>
-  document.querySelectorAll<HTMLElement>('[data-compare]').forEach((root) => {
-    const list = JSON.parse(root.dataset.list!);
-    const subs = root.querySelector<HTMLElement>('[data-subs]')!;
-    const q = root.querySelector<HTMLElement>('[data-q]')!;
-    const template = subs.firstElementChild!.cloneNode(true) as HTMLElement;
-    root.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const item = list[Number(btn.dataset.pick)];
-        root.querySelectorAll('[data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        q.textContent = item.label;
-        subs.replaceChildren(...item.subs.map(([text, doc]: [string, string], i: number) => {
-          const el = template.cloneNode(true) as HTMLElement;
-          const spans = el.querySelectorAll('span');
-          spans[0].textContent = String(i + 1);
-          spans[1].textContent = text;
-          spans[2].textContent = doc;
-          return el;
-        }));
-      });
-    });
-  });
-</script>
+  <div class="mt-14 grid grid-cols-1 gap-10 lg:grid-cols-2">
+    {totals.map((t) => (
+      <figure class="flex flex-col gap-4">
+        <figcaption class="font-mono text-sm font-bold uppercase text-[#9A968C]">Total {t.label.toLowerCase()} · 50 questions</figcaption>
+        <div class="flex items-center gap-4">
+          <span class="w-28 flex-none font-mono text-sm font-bold">Conventional</span>
+          <div class="h-10 flex-1 bg-[#1E1E1E]"><div class="h-full bg-paper" style="width:100%"></div></div>
+          <span class="w-24 flex-none text-right font-mono text-sm font-bold">{t.fmt(t.conv)}</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <span class="w-28 flex-none font-mono text-sm font-bold text-sky">RLM</span>
+          <div class="h-10 flex-1 bg-[#1E1E1E]"><div class="h-full bg-sky" style={`width:${pct(t.rlm, t.conv)}`}></div></div>
+          <span class="w-24 flex-none text-right font-mono text-sm font-bold text-sky">{t.fmt(t.rlm)}</span>
+        </div>
+      </figure>
+    ))}
+  </div>
+
+  <!-- Trade-off -->
+  <div class="mt-16 flex flex-wrap items-center gap-6 border-[3px] border-[#FF8A65] p-6.5">
+    <span class="font-display text-[clamp(48px,5vw,72px)] leading-none text-[#FF8A65]">5.45×</span>
+    <p class="min-w-0 flex-[1_1_420px] text-lg leading-relaxed"><strong>The trade-off:</strong> RLM is slower, 17.3 s against 3.2 s on average, because it works in several steps. Its output tokens also grow almost tenfold, but most of them go to the cheaper GPT-5-mini, so the total cost still drops.</p>
+  </div>
+</section>
