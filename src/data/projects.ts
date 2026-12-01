@@ -51,7 +51,7 @@ export type Project = {
   learned: string[];
 };
 
-export const projects: Project[] = [
+const allProjects: Project[] = [
   {
     slug: "oplearning",
     name: "OpLearning",
@@ -630,4 +630,21 @@ export const projects: Project[] = [
       "Talking with the people who use the app every day shaped the screens more than any spec.",
     ],
   },
+];
+
+// Urutan tampil di beranda dan nomor 01, 02, ... di halaman detail.
+// Ubah urutan cukup dengan menukar slug di daftar ini.
+const order = [
+  "oplearning",
+  "galesong-dashboard",
+  "vehicle-service-app",
+  "chatbot-sop",
+  "petguardian",
+  "catat-uangku",
+  "ucm-portal",
+];
+
+export const projects: Project[] = [
+  ...order.map((slug) => allProjects.find((p) => p.slug === slug)).filter((p): p is Project => !!p),
+  ...allProjects.filter((p) => !order.includes(p.slug)),
 ];

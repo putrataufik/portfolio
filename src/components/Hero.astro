@@ -15,10 +15,10 @@ const [first, second, ...rest] = site.name.split(' ');
     </h1>
     <p class="mt-8 text-[clamp(24px,2.6vw,34px)] font-extrabold leading-tight tracking-tight">{site.role}</p>
     <p class="mt-2 font-mono text-base font-semibold text-muted md:text-lg">{site.focus}</p>
-    <!-- <div class="mt-8 flex flex-wrap gap-3.5">
-      <a href="#projects" class="inline-flex min-h-14 items-center border-[3px] border-ink bg-blue px-7 text-[17px] font-extrabold text-white hover:bg-ink">View projects</a>
-      <a href="#skills" class="inline-flex min-h-14 items-center border-[3px] border-ink px-7 text-[17px] font-extrabold hover:bg-ink hover:text-paper">Play with skills</a>
-    </div> -->
+    <div class="mt-8 flex flex-wrap gap-3.5">
+      <a href="#projects" class="inline-flex min-h-14 items-center gap-2 border-[3px] border-ink bg-blue px-7 text-[17px] font-extrabold text-white transition-transform hover:-translate-y-0.5 hover:bg-ink">View projects <span aria-hidden="true">↓</span></a>
+      <a href={site.cv} download={site.cvFileName} class="inline-flex min-h-14 items-center gap-2 border-[3px] border-ink px-7 text-[17px] font-extrabold transition-transform hover:-translate-y-0.5 hover:bg-ink hover:text-paper">Download CV <span aria-hidden="true">↗</span></a>
+    </div>
   </div>
 
   <div class="grid flex-[1_1_480px] place-items-center [perspective:1200px]" data-reveal>

@@ -17,13 +17,18 @@ const iconPath = (key?: string) => (key ? (icons as Record<string, { path: strin
   <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
     <h2 class="font-display text-[clamp(72px,10.5vw,150px)] uppercase leading-[0.85]">Skills<span class="text-blue">.</span></h2>
     <div class="mb-2.5 flex flex-col items-start gap-3 md:items-end">
-      <ul class="flex flex-wrap gap-2" aria-label="Skill categories">
-        {Object.values(categories).map((c) => (
-          <li class="inline-flex items-center gap-2 rounded-full border-2 border-paper/30 px-3 py-1 font-mono text-xs font-bold uppercase">
+      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Highlight a category">
+        {Object.entries(categories).map(([key, c]) => (
+          <button type="button" data-cat={key} aria-pressed="false"
+            class="cat-btn inline-flex min-h-9 items-center gap-2 rounded-full border-2 border-paper/30 px-3 font-mono text-xs font-bold uppercase transition-colors hover:border-paper aria-pressed:border-paper aria-pressed:bg-paper aria-pressed:text-ink">
             <span class="h-3 w-3 rounded-full" style={`background:${c.bg}`}></span>{c.label}
-          </li>
+          </button>
         ))}
-      </ul>
+        <button type="button" id="skill-view" aria-pressed="false"
+          class="inline-flex min-h-9 items-center gap-2 border-2 border-paper px-3 font-mono text-xs font-bold uppercase transition-colors hover:bg-paper hover:text-ink aria-pressed:bg-blue aria-pressed:text-white aria-pressed:border-blue">
+          <span aria-hidden="true">☰</span><span data-label>List view</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -45,7 +50,68 @@ const iconPath = (key?: string) => (key ? (icons as Record<string, { path: strin
       })}
     </ul>
   </div>
+
+  <!-- List view: semua skill rapi per kategori -->
+  <div id="skill-table" class="mt-10 hidden border-[3px] border-paper">
+    {Object.entries(categories).map(([key, c], i) => (
+      <div data-row={key} class:list={['grid grid-cols-1 gap-4 p-5 transition-opacity md:grid-cols-[200px_1fr] md:items-center md:gap-8 md:p-6', { 'border-t-2 border-paper/20': i > 0 }]}>
+        <div class="flex items-center gap-3">
+          <span class="h-4 w-4 rounded-full" style={`background:${c.bg}`}></span>
+          <span class="font-display text-3xl uppercase">{c.label}</span>
+          <span class="font-mono text-xs font-bold text-[#9A968C]">{skills.filter((s) => s.category === key).length}</span>
+        </div>
+        <ul class="flex flex-wrap gap-2.5">
+          {skills.filter((s) => s.category === key).map((s) => {
+            const path = iconPath(s.icon);
+            return (
+              <li class="inline-flex h-10 items-center gap-2 rounded-full border-2 border-ink px-4 text-[15px] font-extrabold" style={`background:${c.bg};color:${c.fg}`}>
+                {path && <svg viewBox="0 0 24 24" class="h-4 w-4 flex-none" fill="currentColor" aria-hidden="true"><path d={path} /></svg>}
+                {s.name}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    ))}
+  </div>
 </section>
+
+<style>
+  #skill-list .pill { transition: opacity .3s ease, filter .3s ease; }
+  .is-dim { opacity: .18; filter: grayscale(1); }
+</style>
+
+<script>
+  // Sorot satu kategori (klik lagi untuk melepas) dan ganti tampilan fisika <-> daftar
+  const section = document.getElementById('skills');
+  if (section) {
+    let active = '';
+    const pills = () => section.querySelectorAll<HTMLElement>('#skill-list [data-category]');
+    const rows = () => section.querySelectorAll<HTMLElement>('#skill-table [data-row]');
+    const apply = () => {
+      section.querySelectorAll('[data-cat]').forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.cat === active)));
+      pills().forEach((p) => p.classList.toggle('is-dim', !!active && p.dataset.category !== active));
+      rows().forEach((r) => r.classList.toggle('is-dim', !!active && r.dataset.row !== active));
+    };
+    section.querySelectorAll<HTMLButtonElement>('[data-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        active = active === btn.dataset.cat ? '' : btn.dataset.cat!;
+        apply();
+      });
+    });
+
+    const toggle = document.getElementById('skill-view');
+    const arena = document.getElementById('skill-arena');
+    const table = document.getElementById('skill-table');
+    toggle?.addEventListener('click', () => {
+      const list = toggle.getAttribute('aria-pressed') !== 'true';
+      toggle.setAttribute('aria-pressed', String(list));
+      toggle.querySelector('[data-label]')!.textContent = list ? 'Play view' : 'List view';
+      arena?.classList.toggle('hidden', list);
+      table?.classList.toggle('hidden', !list);
+    });
+  }
+</script>
 
 <script>
   const arena = document.getElementById('skill-arena') as HTMLElement | null;
