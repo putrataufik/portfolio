@@ -18,6 +18,9 @@
   "type": "module",
   "private": true,
   "devDependencies": {
-    "simple-icons": "^16.39.0"
+    "@astrojs/check": "^0.9.12",
+    "@types/matter-js": "^0.20.2",
+    "simple-icons": "^16.39.0",
+    "typescript": "^6.0.3"
   }
 }

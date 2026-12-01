@@ -9,6 +9,9 @@ import Compare from '../../components/detail/Compare.astro';
 import Steps from '../../components/detail/Steps.astro';
 import Receipt from '../../components/detail/Receipt.astro';
 import ApiExplorer from '../../components/detail/ApiExplorer.astro';
+import Confidential from '../../components/detail/Confidential.astro';
+import DashboardDemo from '../../components/detail/DashboardDemo.astro';
+import WorkshopFlow from '../../components/detail/WorkshopFlow.astro';
 import { projects, type Project } from '../../data/projects';
 import { site } from '../../data/site';
 
@@ -75,7 +78,8 @@ const nextDark = next.heroText !== '#111111';
 
   <main>
     <!-- SHOWCASE -->
-    {p.devices.length === 2 && (
+    {p.confidential && <Confidential url={p.showcase.url} variant={p.feature === 'workshop' ? 'workshop' : 'dashboard'} />}
+    {!p.confidential && p.devices.length === 2 && (
       <section class="px-6 pb-10 pt-24 md:px-14">
         <div class="relative mx-auto max-w-[1180px] pb-16 md:pr-36" data-reveal>
           <Browser url={p.showcase.url} class="shadow-[18px_18px_0_#2F5BFF]">
@@ -87,7 +91,7 @@ const nextDark = next.heroText !== '#111111';
         </div>
       </section>
     )}
-    {p.devices.length === 1 && p.devices[0] === 'desktop' && (
+    {!p.confidential && p.devices.length === 1 && p.devices[0] === 'desktop' && (
       <section class="px-6 pb-10 pt-24 md:px-14">
         <div class="mx-auto max-w-[1180px]" data-reveal>
           <Browser url={p.showcase.url} class="shadow-[18px_18px_0_#111111]">
@@ -96,7 +100,7 @@ const nextDark = next.heroText !== '#111111';
         </div>
       </section>
     )}
-    {p.devices.length === 1 && p.devices[0] === 'mobile' && (
+    {!p.confidential && p.devices.length === 1 && p.devices[0] === 'mobile' && (
       <section class="flex items-end justify-center px-6 pb-10 pt-24 md:px-14" data-reveal>
         {(p.showcase.mobile ?? []).map((file, i, arr) => (
           <Phone
@@ -134,10 +138,12 @@ const nextDark = next.heroText !== '#111111';
     {p.feature === 'steps' && (<><Steps slug={p.slug} /><Gallery project={p} light /></>)}
     {p.feature === 'receipt' && (<><Receipt /><Gallery project={p} /></>)}
     {p.feature === 'api' && (<><ApiExplorer /><Gallery project={p} light /></>)}
+    {p.feature === 'dashboard' && <DashboardDemo />}
+    {p.feature === 'workshop' && <WorkshopFlow />}
 
-    <!-- UNDER THE HOOD -->
+    <!-- UNDER THE HOOD / HIGHLIGHTS -->
     <section class="px-6 py-28 md:px-14">
-      <h2 class="border-b-[3px] border-ink pb-4.5 font-display text-[clamp(56px,6.3vw,90px)] uppercase leading-[0.9]" data-reveal>Under the hood</h2>
+      <h2 class="border-b-[3px] border-ink pb-4.5 font-display text-[clamp(56px,6.3vw,90px)] uppercase leading-[0.9]" data-reveal>{p.confidential ? 'Highlights' : 'Under the hood'}</h2>
       <div class="mt-9 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {p.hood.map((h, i) => (
           <div class="flex flex-col gap-3 border-[3px] border-ink bg-card p-5.5" data-reveal>
@@ -197,4 +203,4 @@ const nextDark = next.heroText !== '#111111';
     });
   });
   dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-</script>
+</script>s

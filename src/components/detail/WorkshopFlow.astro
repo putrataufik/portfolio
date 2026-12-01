@@ -1,0 +1,148 @@
+---
+// Vehicle Service App: alur work order (WO) melewati setiap peran di bengkel.
+// Wireframe di sini digambar ulang secara umum dengan data karangan, bukan tampilan aslinya.
+const roles = [
+  {
+    id: 'advisor', name: 'Service Advisor', short: 'Advisor',
+    text: 'Receives the customer, records the booking and opens a work order (WO).',
+    modules: ['Customers', 'Bookings', 'Work orders', 'Waiting-room TV screen'],
+  },
+  {
+    id: 'foreman', name: 'Foreman', short: 'Foreman',
+    text: 'Reviews incoming WOs on a kanban board, assigns them to mechanics and checks that the finished job matches the WO.',
+    modules: ['Kanban board', 'Assign to mechanic', 'Approve or return WO'],
+  },
+  {
+    id: 'mechanic', name: 'Mechanic', short: 'Mechanic',
+    text: 'Ticks off each task in the WO checklist. The checklist also feeds the mechanics\' KPI.',
+    modules: ['Job checklist', 'KPI records'],
+  },
+  {
+    id: 'partman', name: 'Partman', short: 'Parts',
+    text: 'Checks whether the parts a WO asks for are in stock, and manages the parts warehouse.',
+    modules: ['WO part requests', 'Purchasing', 'Part transfers', 'Stock management', 'Stock opname'],
+  },
+  {
+    id: 'cashier', name: 'Cashier', short: 'Cashier',
+    text: 'Closes the WO with the customer\'s payment.',
+    modules: ['Payments'],
+  },
+  {
+    id: 'tv', name: 'Waiting-room TV', short: 'TV',
+    text: 'A big-screen page for the waiting room that shows customers the live status of each vehicle.',
+    modules: ['Live status board'],
+  },
+];
+---
+<section class="bg-ink px-6 py-28 text-paper md:px-14 md:py-32" data-flow>
+  <span class="font-mono text-sm font-bold uppercase text-[#FFD166]">What I built</span>
+  <h2 class="mt-3.5 font-display text-[clamp(60px,8.4vw,120px)] uppercase leading-[0.88]">Follow one<br />work order<span class="text-blue">.</span></h2>
+  <p class="mt-7 max-w-[760px] text-xl leading-relaxed text-[#B9B4A8]">A car service passes through several hands. I built the frontend for each of them. Pick a role to see its part of the job.</p>
+
+  <ol class="mt-12 flex flex-wrap items-center gap-2.5" aria-label="Roles in a service">
+    {roles.map((r, i) => (
+      <li class="flex items-center gap-2.5">
+        <button type="button" data-pick={r.id} aria-pressed={i === 0 ? 'true' : 'false'}
+          class="min-h-12 border-[3px] border-paper px-4 text-[15px] font-extrabold uppercase tracking-wide aria-pressed:border-[#FFD166] aria-pressed:bg-[#FFD166] aria-pressed:text-ink">
+          <span class="hidden sm:inline">{r.name}</span><span class="sm:hidden">{r.short}</span>
+        </button>
+        {i < roles.length - 1 && <span aria-hidden="true" class="font-display text-2xl text-[#5A5A5A]">{i === 2 ? '+' : i === 3 ? '→' : '→'}</span>}
+      </li>
+    ))}
+  </ol>
+
+  <div class="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
+    {roles.map((r, i) => (
+      <div data-panel={r.id} class:list={['contents', { 'panel-hidden': i !== 0 }]}>
+        <div class="flex flex-col gap-5 lg:col-span-4" data-part>
+          <span class="font-display text-[44px] uppercase leading-none text-[#FFD166]">{r.name}</span>
+          <p class="text-xl leading-relaxed">{r.text}</p>
+          <ul class="flex flex-wrap gap-2" aria-label="Modules">
+            {r.modules.map((m) => <li class="rounded-full border-2 border-paper px-3 py-1.5 font-mono text-xs font-bold uppercase">{m}</li>)}
+          </ul>
+        </div>
+
+        <div class="min-h-[340px] border-[3px] border-paper bg-card p-5 text-ink lg:col-span-8" data-part aria-hidden="true">
+          {r.id === 'advisor' && (
+            <div class="flex flex-col gap-3">
+              <span class="font-mono text-xs font-bold uppercase text-muted">New work order</span>
+              {['Customer', 'Vehicle', 'Complaint', 'Booking date'].map((l, k) => (
+                <div class="flex items-center gap-3"><span class="w-32 font-mono text-sm font-bold">{l}</span><span class="h-10 flex-1 border-2 border-ink bg-white px-3 py-2 font-mono text-sm text-muted">{['Customer 01', 'Car · Plate XX 0000', 'Regular service', '12 Aug 2025 · 09:00'][k]}</span></div>
+              ))}
+              <span class="mt-2 inline-flex min-h-11 w-fit items-center bg-ink px-5 font-extrabold text-paper">Create WO-0042</span>
+            </div>
+          )}
+          {r.id === 'foreman' && (
+            <div class="grid h-full grid-cols-3 gap-3">
+              {[['Waiting', ['WO-0042', 'WO-0043']], ['In progress', ['WO-0039 · Mech. A', 'WO-0040 · Mech. B', 'WO-0041 · Mech. C']], ['Check', ['WO-0038 · Mech. A']]].map(([col, cards]) => (
+                <div class="flex flex-col gap-2.5 border-2 border-ink bg-paper p-2.5">
+                  <span class="font-mono text-xs font-bold uppercase">{col}</span>
+                  {(cards as string[]).map((c) => <span class="border-2 border-ink bg-white px-2.5 py-3 font-mono text-xs font-bold">{c}</span>)}
+                </div>
+              ))}
+            </div>
+          )}
+          {r.id === 'mechanic' && (
+            <div class="flex flex-col gap-2.5">
+              <span class="font-mono text-xs font-bold uppercase text-muted">WO-0039 · checklist</span>
+              {[['Change engine oil', true], ['Replace oil filter', true], ['Check brake pads', true], ['Check tyre pressure', false], ['Test drive', false]].map(([t, done]) => (
+                <div class="flex items-center gap-3 border-2 border-ink bg-white px-3 py-2.5">
+                  <span class:list={['grid h-6 w-6 place-items-center border-2 border-ink font-bold', { 'bg-ink text-paper': done }]}>{done ? '✓' : ''}</span>
+                  <span class="font-semibold">{t}</span>
+                </div>
+              ))}
+              <span class="font-mono text-xs font-bold uppercase text-muted">3 of 5 done · counted toward KPI</span>
+            </div>
+          )}
+          {r.id === 'partman' && (
+            <div class="flex flex-col gap-2">
+              <span class="font-mono text-xs font-bold uppercase text-muted">WO-0042 · part request</span>
+              {[['Oil filter', 'In stock · 14', true], ['Engine oil 4L', 'In stock · 32', true], ['Brake pad set', 'Out of stock', false]].map(([p, s, ok]) => (
+                <div class="flex items-center justify-between gap-3 border-2 border-ink bg-white px-3 py-3">
+                  <span class="font-semibold">{p}</span>
+                  <span class:list={['px-2 py-1 font-mono text-xs font-bold', ok ? 'bg-[#C8F03C]' : 'bg-[#FF8A65]']}>{s}</span>
+                </div>
+              ))}
+              <span class="mt-2 inline-flex min-h-11 w-fit items-center border-2 border-ink px-4 font-extrabold">Create purchase order</span>
+            </div>
+          )}
+          {r.id === 'cashier' && (
+            <div class="mx-auto flex max-w-[380px] flex-col gap-2 border-2 border-ink bg-white p-5 font-mono text-sm">
+              <span class="text-center font-bold">INVOICE · WO-0039</span>
+              <span class="border-t border-dashed border-ink"></span>
+              {[['Labour', '150.000'], ['Engine oil 4L', '320.000'], ['Oil filter', '45.000']].map(([a, b]) => <span class="flex justify-between"><span>{a}</span><span>{b}</span></span>)}
+              <span class="border-t border-dashed border-ink"></span>
+              <span class="flex justify-between font-bold"><span>TOTAL</span><span>Rp515.000</span></span>
+              <span class="mt-3 inline-flex min-h-11 items-center justify-center bg-ink font-extrabold text-paper">Mark as paid</span>
+            </div>
+          )}
+          {r.id === 'tv' && (
+            <div class="flex h-full flex-col gap-2 bg-ink p-4 text-paper">
+              <span class="font-display text-3xl uppercase">Service status</span>
+              {[['XX 0000 AA', 'In progress', '#FFD166'], ['XX 1111 BB', 'Quality check', '#BFD0FF'], ['XX 2222 CC', 'Ready for pick-up', '#C8F03C'], ['XX 3333 DD', 'Waiting', '#9A968C']].map(([plate, st, c]) => (
+                <div class="flex items-center justify-between border-b border-[#3A3A3A] py-2.5">
+                  <span class="font-mono text-lg font-bold">{plate}</span>
+                  <span class="px-2.5 py-1 font-mono text-sm font-bold text-ink" style={`background:${c}`}>{st}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    ))}
+  </div>
+  <p class="mt-4 font-mono text-xs font-bold uppercase text-[#9A968C]">Simplified redraw with made-up data · the real app is internal</p>
+</section>
+
+<style>
+  .panel-hidden { display: none; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-flow]').forEach((root) => {
+    root.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((btn) => btn.addEventListener('click', () => {
+      root.querySelectorAll('[data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      root.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => p.classList.toggle('panel-hidden', p.dataset.panel !== btn.dataset.pick));
+    }));
+  });
+</script>

@@ -1,0 +1,106 @@
+---
+// Galesong Dashboard: ilustrasi interaktif dengan data karangan (bukan data perusahaan).
+// Menunjukkan dua hal yang dikerjakan: akses khusus direktur dan filter tanggal, perusahaan, cabang.
+const companies = ['Company A', 'Company B'];
+const branches = ['All branches', 'Branch 1', 'Branch 2', 'Branch 3'];
+const ranges = ['This month', 'This quarter', 'This year'];
+---
+<section class="bg-ink px-6 py-28 text-paper md:px-14 md:py-32" data-dash>
+  <span class="font-mono text-sm font-bold uppercase text-[#C8F03C]">What I built</span>
+  <h2 class="mt-3.5 font-display text-[clamp(60px,8.4vw,120px)] uppercase leading-[0.88]">For directors'<br />eyes only<span class="text-blue">.</span></h2>
+  <p class="mt-7 max-w-[760px] text-xl leading-relaxed text-[#B9B4A8]">Two dashboards, sales and after-sales, that only the director role can open. Every chart follows three filters: date range, company and branch. Try it below.</p>
+
+  <div class="mt-12 flex flex-wrap items-center gap-3">
+    <span class="font-mono text-sm font-bold uppercase text-[#9A968C]">View as</span>
+    <div role="tablist" aria-label="Role" class="flex border-2 border-paper">
+      <button type="button" role="tab" data-role="director" aria-selected="true" class="min-h-11 px-4.5 font-mono text-sm font-bold aria-selected:bg-[#C8F03C] aria-selected:text-ink">Director</button>
+      <button type="button" role="tab" data-role="staff" aria-selected="false" class="min-h-11 px-4.5 font-mono text-sm font-bold aria-selected:bg-[#C8F03C] aria-selected:text-ink">Other staff</button>
+    </div>
+  </div>
+
+  <div class="mt-6 border-[3px] border-paper bg-card text-ink">
+    <!-- Ditolak -->
+    <div data-denied class="hidden min-h-[420px] flex-col items-center justify-center gap-4 p-10 text-center">
+      <span class="font-display text-7xl" aria-hidden="true">🔒</span>
+      <span class="font-display text-4xl uppercase">Access denied</span>
+      <span class="max-w-[420px] text-lg">This dashboard is limited to the director role. Other roles are sent back before any data loads.</span>
+    </div>
+
+    <!-- Dashboard -->
+    <div data-board class="flex flex-col gap-5 p-5 md:p-7">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div role="tablist" aria-label="Dashboard" class="flex border-2 border-ink">
+          <button type="button" role="tab" data-tab="sales" aria-selected="true" class="min-h-11 px-4.5 text-[15px] font-extrabold uppercase aria-selected:bg-ink aria-selected:text-paper">Sales</button>
+          <button type="button" role="tab" data-tab="after" aria-selected="false" class="min-h-11 px-4.5 text-[15px] font-extrabold uppercase aria-selected:bg-ink aria-selected:text-paper">After sales</button>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <label class="sr-only" for="f-range">Date range</label>
+          <select id="f-range" data-f class="min-h-11 border-2 border-ink bg-white px-3 font-mono text-sm font-bold">{ranges.map((r) => <option>{r}</option>)}</select>
+          <label class="sr-only" for="f-company">Company</label>
+          <select id="f-company" data-f class="min-h-11 border-2 border-ink bg-white px-3 font-mono text-sm font-bold">{companies.map((r) => <option>{r}</option>)}</select>
+          <label class="sr-only" for="f-branch">Branch</label>
+          <select id="f-branch" data-f class="min-h-11 border-2 border-ink bg-white px-3 font-mono text-sm font-bold">{branches.map((r) => <option>{r}</option>)}</select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <div class="flex flex-col gap-1 border-2 border-ink bg-white p-4">
+            <span data-k-label={i} class="font-mono text-xs font-bold uppercase text-muted">—</span>
+            <span data-k-value={i} class="font-display text-4xl">—</span>
+          </div>
+        ))}
+      </div>
+
+      <div class="border-2 border-ink bg-white p-4">
+        <div class="flex justify-between font-mono text-xs font-bold uppercase text-muted"><span data-chart-title>—</span><span>Jan – Dec</span></div>
+        <div class="mt-4 flex h-[220px] items-end gap-1.5 md:gap-2.5" data-bars>
+          {Array.from({ length: 12 }).map(() => <span class="flex-1 bg-blue transition-[height] duration-500 ease-out" style="height:10%"></span>)}
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="mt-4 font-mono text-xs font-bold uppercase text-[#9A968C]">Illustration with made-up numbers · the real dashboard is internal</p>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-dash]').forEach((root) => {
+    let tab = 'sales';
+    const board = root.querySelector<HTMLElement>('[data-board]')!;
+    const denied = root.querySelector<HTMLElement>('[data-denied]')!;
+    const selects = Array.from(root.querySelectorAll<HTMLSelectElement>('[data-f]'));
+    const bars = Array.from(root.querySelectorAll<HTMLElement>('[data-bars] span'));
+
+    // Angka palsu yang konsisten untuk setiap kombinasi filter
+    const rand = (seed: number) => () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    const draw = () => {
+      const key = [tab, ...selects.map((s) => s.selectedIndex)].join('-');
+      const r = rand([...key].reduce((a, c) => a + c.charCodeAt(0) * 31, 7));
+      const scale = [1, 3, 12][selects[0].selectedIndex] * (selects[2].selectedIndex === 0 ? 3 : 1);
+      const kpi = tab === 'sales'
+        ? [['Units sold', Math.round((20 + r() * 40) * scale)], ['Revenue (Rp bn)', ((1 + r() * 3) * scale).toFixed(1)], ['Target reached', Math.round(70 + r() * 30) + '%']]
+        : [['Services done', Math.round((60 + r() * 90) * scale)], ['Parts sold (Rp m)', Math.round((80 + r() * 200) * scale)], ['Customer return', Math.round(55 + r() * 35) + '%']];
+      kpi.forEach(([l, v], i) => {
+        root.querySelector(`[data-k-label="${i}"]`)!.textContent = String(l);
+        root.querySelector(`[data-k-value="${i}"]`)!.textContent = String(v);
+      });
+      root.querySelector('[data-chart-title]')!.textContent = tab === 'sales' ? 'Units sold per month' : 'Services per month';
+      bars.forEach((b) => { b.style.height = `${25 + r() * 70}%`; });
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((btn) => btn.addEventListener('click', () => {
+      tab = btn.dataset.tab!;
+      root.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+      draw();
+    }));
+    selects.forEach((s) => s.addEventListener('change', draw));
+    root.querySelectorAll<HTMLButtonElement>('[data-role]').forEach((btn) => btn.addEventListener('click', () => {
+      const director = btn.dataset.role === 'director';
+      root.querySelectorAll('[data-role]').forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+      board.classList.toggle('hidden', !director);
+      denied.classList.toggle('hidden', director);
+      denied.classList.toggle('flex', !director);
+    }));
+    draw();
+  });
+</script>
