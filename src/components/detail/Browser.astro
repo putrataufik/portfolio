@@ -1,0 +1,16 @@
+---
+interface Props { url?: string; dark?: boolean; class?: string }
+const { url, dark = false, class: cls = '' } = Astro.props;
+const border = dark ? 'border-paper' : 'border-ink';
+---
+<div class={`border-[3px] ${border} ${dark ? 'bg-[#1E1E1E]' : 'bg-card'} ${cls}`}>
+  <div class={`flex items-center gap-3.5 border-b-[3px] ${border} px-4 py-3`}>
+    <span class="flex gap-2" aria-hidden="true">
+      <span class={`h-3 w-3 rounded-full ${dark ? 'bg-paper' : 'bg-ink'}`}></span>
+      <span class={`h-3 w-3 rounded-full border-2 ${border}`}></span>
+      <span class={`h-3 w-3 rounded-full border-2 ${border}`}></span>
+    </span>
+    {url && <span class={`flex-1 truncate rounded-full border-2 ${border} px-3.5 py-1 font-mono text-[13px] font-semibold`}>{url}</span>}
+  </div>
+  <slot />
+</div>

@@ -1,0 +1,51 @@
+---
+// PetGuardian: dari foto ke saran, 3 langkah
+import Phone from './Phone.astro';
+import Shot from './Shot.astro';
+interface Props { slug: string }
+const { slug } = Astro.props;
+const steps = [
+  { n: '01', title: 'Take a photo', tool: 'Camera · Cloudinary', text: 'The owner photographs the problem area. The image is uploaded and stored safely.', file: 'step-photo', shot: 'camera and upload' },
+  { n: '02', title: 'Spot the condition', tool: 'Roboflow vision model', text: 'A model trained on pet skin diseases predicts the most likely condition, such as a flea allergy.', file: 'skin-result', shot: 'detection result' },
+  { n: '03', title: 'Explain and advise', tool: 'Gemini', text: 'The condition is turned into plain-language care steps the owner can follow right away.', file: 'pet-profile', shot: 'Add Your Pet Profile' },
+];
+---
+<section class="bg-ink px-6 py-28 text-paper md:px-14 md:py-32" data-steps>
+  <span class="font-mono text-sm font-bold uppercase text-sky">The interesting part</span>
+  <h2 class="mt-3.5 font-display text-[clamp(60px,8.4vw,120px)] uppercase leading-[0.88]">From photo<br />to advice<span class="text-blue">.</span></h2>
+  <div class="mt-14 flex flex-wrap items-center gap-14">
+    <div class="flex min-w-0 flex-[999_1_480px] flex-col gap-4">
+      {steps.map((s, i) => (
+        <button type="button" data-pick={i} aria-pressed={i === 0 ? 'true' : 'false'}
+          class="flex items-start gap-5.5 border-[3px] border-[#3A3A3A] p-6 text-left aria-pressed:border-sky aria-pressed:bg-sky aria-pressed:text-ink">
+          <span class="font-display text-[56px] leading-[0.9]">{s.n}</span>
+          <span class="flex flex-col gap-2">
+            <span class="text-[26px] font-extrabold">{s.title}</span>
+            <span class="font-mono text-xs font-bold uppercase opacity-70">{s.tool}</span>
+            <span class="text-[17px] leading-relaxed">{s.text}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+    <div class="grid flex-[1_1_280px] place-items-center">
+      <Phone light class="w-[280px] shadow-[16px_16px_0_#2F5BFF]">
+        {steps.map((s, i) => (
+          <div data-screen={i} class:list={['h-full', { hidden: i !== 0 }]}>
+            <Shot slug={slug} file={s.file} label={`Mobile: ${s.shot}`} dark zoom={false} sizes="280px" />
+          </div>
+        ))}
+      </Phone>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-steps]').forEach((root) => {
+    root.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        root.querySelectorAll('[data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        root.querySelectorAll<HTMLElement>('[data-screen]').forEach((s) => s.classList.toggle('hidden', s.dataset.screen !== btn.dataset.pick));
+      });
+    });
+  });
+</script>

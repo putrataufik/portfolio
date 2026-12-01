@@ -1,0 +1,33 @@
+---
+import { site } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer id="contact" class="flex min-h-[700px] flex-col justify-between gap-12 px-6 pb-10 pt-28 md:px-14">
+  <div class="flex flex-col items-center gap-7 text-center" data-reveal>
+    <h2 class="font-display text-[clamp(80px,12.5vw,180px)] uppercase leading-[0.85]">Contact<span class="text-blue">.</span></h2>
+    <p class="max-w-[560px] text-xl leading-relaxed">Do you need a software developer? . Send me a message and I'll reply quickly.</p>
+    <div class="flex flex-wrap justify-center gap-3.5">
+      {site.email && (
+        <a href={`mailto:${site.email}`} class="inline-flex min-h-14 items-center bg-ink px-7 text-[17px] font-extrabold text-paper hover:bg-blue">{site.email}</a>
+      )}
+      <a href={site.github} target="_blank" rel="noopener" class="inline-flex min-h-14 items-center border-[3px] border-ink px-7 text-[17px] font-extrabold hover:bg-ink hover:text-paper">GitHub</a>
+      {site.linkedin && (
+        <a href={site.linkedin} target="_blank" rel="noopener" class="inline-flex min-h-14 items-center border-[3px] border-ink px-7 text-[17px] font-extrabold hover:bg-ink hover:text-paper">LinkedIn</a>
+      )}
+      <a href={site.cv} download class="inline-flex min-h-14 items-center border-[3px] border-ink bg-blue px-7 text-[17px] font-extrabold text-white hover:bg-ink">Download CV</a>
+    </div>
+  </div>
+  <div class="flex flex-wrap justify-between gap-3 border-t-[3px] border-ink pt-5 font-mono text-[13px] font-semibold text-muted">
+    <span>Makassar · <span id="clock">--:--:--</span> WITA</span>
+    <span>© {year} {site.name}</span>
+  </div>
+</footer>
+
+<script>
+  const el = document.getElementById('clock');
+  const tick = () => {
+    if (el) el.textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Makassar', hour12: false });
+  };
+  tick();
+  setInterval(tick, 1000);
+</script>

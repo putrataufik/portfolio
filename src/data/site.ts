@@ -1,0 +1,64 @@
+// Data pribadi. Isi bagian yang masih kosong.
+export const site = {
+  name: 'Putra Taufik Syaharuddin',
+  shortName: 'Putra Taufik',
+  role: "I'm a Software Developer",
+  focus: 'Web App · Mobile App',
+  location: 'Makassar, Indonesia',
+  email: '', // contoh: 'halo@putrataufik.dev'
+  github: 'https://github.com/putrataufik',
+  linkedin: '', // contoh: 'https://www.linkedin.com/in/...'
+  cv: '/cv.pdf', // taruh file CV di public/cv.pdf
+};
+
+// Kategori menentukan warna pil. Warnanya diatur di src/components/Skills.astro.
+export type SkillCategory = 'frontend' | 'backend' | 'database' | 'infra';
+
+// icon = nama logo dari Simple Icons (https://simpleicons.org), ditulis dengan awalan "si"
+// contoh: React → 'siReact', Next.js → 'siNextdotjs'. Kosongkan kalau logonya tidak ada.
+export const skills: { name: string; category: SkillCategory; icon?: string }[] = [
+  // Frontend
+  { name: 'React', category: 'frontend', icon: 'siReact' },
+  { name: 'Next.js', category: 'frontend', icon: 'siNextdotjs' },
+  { name: 'Angular', category: 'frontend', icon: 'siAngular' },
+  { name: 'Flutter', category: 'frontend', icon: 'siFlutter' },
+  { name: 'Dart', category: 'frontend', icon: 'siDart' },
+  { name: 'JavaScript', category: 'frontend', icon: 'siJavascript' },
+  { name: 'Tailwind CSS', category: 'frontend', icon: 'siTailwindcss' },
+  { name: 'shadcn/ui', category: 'frontend', icon: 'siShadcnui' },
+  { name: 'HTML', category: 'frontend', icon: 'siHtml5' },
+  { name: 'CSS', category: 'frontend', icon: 'siCss' },
+  { name: 'jQuery', category: 'frontend', icon: 'siJquery' },
+  { name: 'Vite', category: 'frontend', icon: 'siVite' },
+  { name: 'PWA', category: 'frontend', icon: 'siPwa' },
+
+  // Backend
+  { name: 'Node.js', category: 'backend', icon: 'siNodedotjs' },
+  { name: 'TypeScript', category: 'backend', icon: 'siTypescript' },
+  { name: 'Express', category: 'backend', icon: 'siExpress' },
+  { name: 'NestJS', category: 'backend', icon: 'siNestjs' },
+  { name: 'Java', category: 'backend', icon: 'siOpenjdk' },
+  { name: 'Spring Boot', category: 'backend', icon: 'siSpringboot' },
+  { name: 'JWT', category: 'backend', icon: 'siJsonwebtokens' },
+  { name: 'Swagger', category: 'backend', icon: 'siSwagger' },
+  { name: 'Gemini API', category: 'backend', icon: 'siGooglegemini' },
+  { name: 'OpenAI API', category: 'backend' },
+  { name: 'Roboflow', category: 'backend', icon: 'siRoboflow' },
+
+  // Database
+  { name: 'PostgreSQL', category: 'database', icon: 'siPostgresql' },
+  { name: 'MySQL', category: 'database', icon: 'siMysql' },
+  { name: 'MongoDB', category: 'database', icon: 'siMongodb' },
+  { name: 'Firestore', category: 'database', icon: 'siFirebase' },
+  { name: 'Redis', category: 'database', icon: 'siRedis' },
+  { name: 'Prisma', category: 'database', icon: 'siPrisma' },
+  { name: 'TypeORM', category: 'database', icon: 'siTypeorm' },
+
+  // Infra
+  { name: 'Ubuntu VPS', category: 'infra', icon: 'siUbuntu' },
+  { name: 'Docker', category: 'infra', icon: 'siDocker' },
+  { name: 'Cloudflare', category: 'infra', icon: 'siCloudflare' },
+  { name: 'GitHub Actions', category: 'infra', icon: 'siGithubactions' },
+  { name: 'Git', category: 'infra', icon: 'siGit' },
+  { name: 'Cloudinary', category: 'infra', icon: 'siCloudinary' },
+];

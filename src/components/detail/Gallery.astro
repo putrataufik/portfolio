@@ -1,0 +1,79 @@
+---
+import type { Project } from '../../data/projects';
+import Browser from './Browser.astro';
+import Phone from './Phone.astro';
+import Shot from './Shot.astro';
+
+interface Props { project: Project; light?: boolean }
+const { project: p, light = false } = Astro.props;
+const dark = !light;
+const groups = p.groups ?? [];
+const multiDevice = p.devices.length > 1;
+const g0 = groups[0]?.name;
+const d0 = p.devices[0];
+const visible = (s: { group?: string; device: string }) => (!g0 || s.group === g0) && s.device === d0;
+---
+<section class:list={["px-6 py-28 md:px-14", dark ? "bg-ink text-paper" : "bg-paper text-ink"]} data-gallery data-group={g0 ?? ''} data-device={d0}>
+  <div class="flex flex-wrap items-end justify-between gap-6">
+    <h2 class="font-display text-[clamp(64px,8.4vw,120px)] uppercase leading-[0.85]">Screens<span class="text-blue">.</span></h2>
+    <div class="flex flex-wrap gap-4">
+      {groups.length > 0 && (
+        <div role="tablist" aria-label="Role" class:list={["flex border-2", dark ? "border-paper" : "border-ink"]}>
+          {groups.map((g, i) => (
+            <button type="button" role="tab" data-set-group={g.name} data-note={g.note} aria-selected={i === 0 ? 'true' : 'false'}
+              class="min-h-12 px-5.5 text-[15px] font-extrabold uppercase tracking-wide aria-selected:bg-paper aria-selected:text-ink">{g.name}</button>
+          ))}
+        </div>
+      )}
+      {multiDevice && (
+        <div role="tablist" aria-label="Device" class:list={["flex border-2", dark ? "border-paper" : "border-ink"]}>
+          {p.devices.map((d, i) => (
+            <button type="button" role="tab" data-set-device={d} aria-selected={i === 0 ? 'true' : 'false'}
+              class="min-h-12 px-5 font-mono text-sm font-bold capitalize aria-selected:bg-blue aria-selected:text-white">{d}</button>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+  {groups.length > 0 && <p data-note-out class="mt-6 max-w-[640px] text-[19px] leading-relaxed text-[#B9B4A8]">{groups[0].note}</p>}
+
+  <div class="mt-12 flex flex-wrap justify-center gap-8">
+    {p.screens.map((s) => (
+      <figure data-screen data-g={s.group ?? ''} data-d={s.device}
+        class:list={['flex flex-col gap-3.5', s.device === 'mobile' ? 'items-center' : multiDevice ? 'w-full md:w-[calc(50%-16px)] lg:w-[calc(33.333%-22px)]' : 'w-full md:w-[calc(50%-16px)]', { hidden: !visible(s) }]}>
+        {s.device === 'desktop' ? (
+          <Browser dark={dark} class={dark ? "" : "shadow-[10px_10px_0_#BFD0FF]"}>
+            <div class="aspect-[16/10]"><Shot slug={p.slug} file={s.file} label={`Desktop: ${s.caption}`} dark={dark} /></div>
+          </Browser>
+        ) : (
+          <Phone light={dark} class:list={["w-[240px]", { "shadow-[10px_10px_0_#2F5BFF]": !dark }]}><Shot slug={p.slug} file={s.file} label={`Mobile: ${s.caption}`} dark={dark} sizes="240px" /></Phone>
+        )}
+        <figcaption class="text-[17px] font-bold">{s.caption}</figcaption>
+      </figure>
+    ))}
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((root) => {
+    const apply = () => {
+      const g = root.dataset.group;
+      const d = root.dataset.device;
+      root.querySelectorAll<HTMLElement>('[data-screen]').forEach((el) => {
+        el.classList.toggle('hidden', !((!g || el.dataset.g === g) && el.dataset.d === d));
+      });
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-set-group]').forEach((btn) => btn.addEventListener('click', () => {
+      root.dataset.group = btn.dataset.setGroup;
+      root.querySelectorAll('[data-set-group]').forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+      const note = root.querySelector('[data-note-out]');
+      if (note) note.textContent = btn.dataset.note ?? '';
+      apply();
+    }));
+    root.querySelectorAll<HTMLButtonElement>('[data-set-device]').forEach((btn) => btn.addEventListener('click', () => {
+      root.dataset.device = btn.dataset.setDevice;
+      root.querySelectorAll('[data-set-device]').forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+      apply();
+    }));
+  });
+</script>

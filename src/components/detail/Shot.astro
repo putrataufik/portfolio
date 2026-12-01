@@ -1,0 +1,29 @@
+---
+// Satu screenshot: gambar asli kalau ada, kotak placeholder kalau belum.
+import { Image } from 'astro:assets';
+import { findShot } from '../../lib/shots';
+
+interface Props {
+  slug: string;
+  file?: string;
+  label: string;
+  dark?: boolean;
+  zoom?: boolean;
+  sizes?: string;
+}
+const { slug, file, label, dark = false, zoom = true, sizes = '(max-width: 768px) 90vw, 50vw' } = Astro.props;
+const img = findShot(slug, file);
+---
+{img ? (
+  zoom ? (
+    <button type="button" class="block h-full w-full cursor-zoom-in" data-zoom aria-label={`Enlarge: ${label}`}>
+      <Image src={img} alt={label} widths={[400, 800, 1600]} sizes={sizes} class="h-full w-full object-cover object-top" />
+    </button>
+  ) : (
+    <Image src={img} alt={label} widths={[400, 800, 1600]} sizes={sizes} class="h-full w-full object-cover object-top" />
+  )
+) : (
+  <div class={`grid h-full w-full place-items-center px-5 text-center font-mono text-[13px] font-semibold ${dark ? 'text-[#9A968C]' : 'text-muted'}`}>
+    [{label}]
+  </div>
+)}

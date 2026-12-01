@@ -1,0 +1,85 @@
+---
+// Catat Uangku: struk atau suara menjadi data transaksi
+const fields = {
+  scan: [['Merchant', 'Toko Serba Ada'], ['Date', '12 Nov 2026'], ['Category', 'Food and drink'], ['Amount', 'Rp34.000']],
+  voice: [['Note', 'Nasi ayam'], ['Date', 'Today'], ['Category', 'Food and drink'], ['Amount', 'Rp25.000']],
+};
+const bars = [30, 55, 80, 45, 70, 90, 60, 35, 75, 50, 85, 40, 65, 30];
+---
+<section class="border-y-[3px] border-ink bg-blue px-6 py-28 text-white md:px-14 md:py-32" data-receipt data-fields={JSON.stringify(fields)}>
+  <span class="font-mono text-sm font-bold uppercase">The interesting part</span>
+  <div class="flex flex-wrap items-end justify-between gap-6">
+    <h2 class="mt-3.5 font-display text-[clamp(60px,8.4vw,120px)] uppercase leading-[0.88]">Mess in,<br />data out<span class="text-ink">.</span></h2>
+    <div role="tablist" aria-label="Input type" class="flex border-[3px] border-ink bg-white">
+      <button type="button" role="tab" data-mode="scan" aria-selected="true" class="min-h-14 px-6.5 text-base font-extrabold uppercase tracking-wide text-ink aria-selected:bg-ink aria-selected:text-white">Scan receipt</button>
+      <button type="button" role="tab" data-mode="voice" aria-selected="false" class="min-h-14 px-6.5 text-base font-extrabold uppercase tracking-wide text-ink aria-selected:bg-ink aria-selected:text-white">Voice</button>
+    </div>
+  </div>
+
+  <div class="mt-14 flex flex-wrap items-center gap-10">
+    <div class="grid min-h-[420px] flex-[1_1_340px] place-items-center">
+      <div data-panel="scan" class="w-[320px] max-w-full -rotate-3 drop-shadow-[12px_12px_0_#111111]">
+        <div class="zigzag-top"></div>
+        <div class="flex flex-col gap-2.5 bg-white px-6 py-5.5 font-mono text-[15px] font-semibold text-ink">
+          <span class="text-center text-[17px] font-bold">TOKO SERBA ADA</span>
+          <span class="text-center text-muted">Jl. Contoh No. 1 · 12/11/2026</span>
+          <span class="border-t border-dashed border-ink"></span>
+          <span class="flex justify-between"><span>Nasi ayam</span><span>25.000</span></span>
+          <span class="flex justify-between"><span>Es teh</span><span>5.000</span></span>
+          <span class="flex justify-between"><span>Air mineral</span><span>4.000</span></span>
+          <span class="border-t border-dashed border-ink"></span>
+          <span class="flex justify-between font-bold"><span>TOTAL</span><span>34.000</span></span>
+          <span class="text-center text-muted">Terima kasih</span>
+        </div>
+        <div class="zigzag-bottom"></div>
+      </div>
+      <div data-panel="voice" class="hidden flex-col items-center gap-7">
+        <div class="flex h-[90px] items-center gap-2" aria-hidden="true">
+          {bars.map((h, i) => <span class="wave w-2.5 border-2 border-ink bg-white" style={`height:${h}px;animation-delay:${(i * 0.07).toFixed(2)}s`}></span>)}
+        </div>
+        <p class="max-w-[380px] rounded-[26px_26px_26px_6px] border-[3px] border-ink bg-white px-6 py-5 text-2xl font-extrabold leading-snug text-ink">"Makan siang nasi ayam dua puluh lima ribu"</p>
+      </div>
+    </div>
+    <span aria-hidden="true" class="font-display text-[90px] text-ink">→</span>
+    <div class="flex-[1_1_340px] border-[3px] border-ink bg-white text-ink shadow-[14px_14px_0_#111111]">
+      <div class="flex justify-between border-b-[3px] border-ink px-5 py-3.5 font-mono text-[13px] font-bold uppercase"><span>New transaction</span><span class="text-blue">filled by Gemini</span></div>
+      <div data-out>
+        {fields.scan.map(([k, v]) => (
+          <div class="flex justify-between gap-4 border-b border-[#D9D5CB] px-5 py-4.5"><span class="font-mono text-sm font-semibold text-muted">{k}</span><span class="text-right text-xl font-extrabold">{v}</span></div>
+        ))}
+      </div>
+      <div class="px-5 py-4.5"><span class="inline-flex min-h-12 items-center bg-ink px-5.5 font-extrabold text-paper">Save</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .zigzag-top { height: 12px; background: linear-gradient(135deg, transparent 8px, #fff 0) 0 0/16px 12px repeat-x, linear-gradient(225deg, transparent 8px, #fff 0) 0 0/16px 12px repeat-x; }
+  .zigzag-bottom { height: 12px; background: linear-gradient(45deg, transparent 8px, #fff 0) 0 0/16px 12px repeat-x, linear-gradient(-45deg, transparent 8px, #fff 0) 0 0/16px 12px repeat-x; }
+  @keyframes wave { 0%, 100% { transform: scaleY(.35) } 50% { transform: scaleY(1) } }
+  .wave { animation: wave 1s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .wave { animation: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-receipt]').forEach((root) => {
+    const fields = JSON.parse(root.dataset.fields!);
+    const out = root.querySelector<HTMLElement>('[data-out]')!;
+    root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.mode!;
+        root.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+        root.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => {
+          const on = p.dataset.panel === mode;
+          p.classList.toggle('hidden', !on);
+          p.classList.toggle('flex', on && mode === 'voice');
+        });
+        out.querySelectorAll('div').forEach((row, i) => {
+          const spans = row.querySelectorAll('span');
+          spans[0].textContent = fields[mode][i][0];
+          spans[1].textContent = fields[mode][i][1];
+        });
+      });
+    });
+  });
+</script>

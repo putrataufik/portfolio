@@ -1,0 +1,215 @@
+---
+import * as icons from 'simple-icons';
+import { skills, type SkillCategory } from '../data/site';
+
+// Warna per kategori. Ubah di sini untuk mengganti warna pil.
+const categories: Record<SkillCategory, { label: string; bg: string; fg: string }> = {
+  frontend: { label: 'Frontend', bg: '#BFD0FF', fg: '#111111' },
+  backend: { label: 'Backend', bg: '#2F5BFF', fg: '#FFFFFF' },
+  database: { label: 'Database', bg: '#C8F03C', fg: '#111111' },
+  infra: { label: 'Infra', bg: '#FF8A65', fg: '#111111' },
+};
+
+// Logo diambil saat build, jadi tidak ada library ikon yang dikirim ke browser
+const iconPath = (key?: string) => (key ? (icons as Record<string, { path: string }>)[key]?.path : undefined);
+---
+<section id="skills" class="bg-ink px-6 pb-14 pt-28 text-paper md:px-14">
+  <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
+    <h2 class="font-display text-[clamp(72px,10.5vw,150px)] uppercase leading-[0.85]">Skills<span class="text-blue">.</span></h2>
+    <div class="mb-2.5 flex flex-col items-start gap-3 md:items-end">
+      <ul class="flex flex-wrap gap-2" aria-label="Skill categories">
+        {Object.values(categories).map((c) => (
+          <li class="inline-flex items-center gap-2 rounded-full border-2 border-paper/30 px-3 py-1 font-mono text-xs font-bold uppercase">
+            <span class="h-3 w-3 rounded-full" style={`background:${c.bg}`}></span>{c.label}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <div id="skill-arena" class="relative mt-10 h-[720px] overflow-hidden border-[3px] border-paper bg-[#1A1A1A] md:h-[520px]">
+    <!-- Tanpa JavaScript (atau mode kurangi gerakan), pil tampil rapi sebagai daftar biasa -->
+    <ul id="skill-list" aria-label="Skills" class="relative flex flex-wrap content-start gap-3 p-5">
+      {skills.map((s) => {
+        const c = categories[s.category];
+        const path = iconPath(s.icon);
+        return (
+          <li class="pill inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-ink px-3 text-[13px] font-extrabold md:h-11 md:gap-2 md:px-4 md:text-base"
+            style={`background:${c.bg};color:${c.fg}`} data-category={s.category}>
+            {path && (
+              <svg viewBox="0 0 24 24" class="h-[18px] w-[18px] flex-none" fill="currentColor" aria-hidden="true"><path d={path} /></svg>
+            )}
+            {s.name}
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<script>
+  const arena = document.getElementById('skill-arena') as HTMLElement | null;
+  const list = document.getElementById('skill-list') as HTMLElement | null;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (arena && list && !still) {
+    let started = false;
+    let visible = false;
+    let api: { pause: () => void; resume: () => void } | null = null;
+
+    const io = new IntersectionObserver(async (entries) => {
+      visible = entries.some((e) => e.isIntersecting);
+      if (visible && !started) {
+        started = true;
+        api = await start(arena, list); // Matter.js baru diunduh di sini
+      }
+      if (api) (visible ? api.resume() : api.pause());
+    }, { threshold: 0.2 });
+    io.observe(arena);
+  }
+
+  async function start(arena: HTMLElement, list: HTMLElement) {
+    const mod: any = await import('matter-js');
+    const Matter = mod.default ?? mod;
+    const { Engine, Runner, Bodies, Body, Composite, Constraint, Events } = Matter;
+
+    const engine = Engine.create();
+    engine.gravity.y = 1.1;
+    const world = engine.world;
+
+    const els = Array.from(list.children) as HTMLElement[];
+    const sizes = els.map((el) => ({ w: el.offsetWidth, h: el.offsetHeight }));
+    let W = arena.clientWidth;
+    let H = arena.clientHeight;
+
+    // Ubah daftar biasa menjadi benda yang bisa jatuh
+    list.style.position = 'absolute';
+    list.style.inset = '0';
+    list.style.padding = '0';
+    els.forEach((el) => {
+      el.style.position = 'absolute';
+      el.style.left = '0';
+      el.style.top = '0';
+    });
+
+    const bodies = els.map((_, i) => {
+      const { w, h } = sizes[i];
+      const x = w / 2 + Math.random() * Math.max(1, W - w);
+      const y = -h - i * 32;
+      return Bodies.rectangle(x, y, w, h, {
+        chamfer: { radius: h / 2 - 1 },
+        restitution: 0.35,
+        friction: 0.25,
+        frictionAir: 0.012,
+        density: 0.002,
+        angle: (Math.random() - 0.5) * 0.6,
+      });
+    });
+    Composite.add(world, bodies);
+
+    // Dinding: lantai, kiri, kanan. Dinding samping dibuat tinggi supaya pil yang dilempar ke atas jatuh lagi ke dalam.
+    let walls: any[] = [];
+    const T = 400;
+    const buildWalls = () => {
+      if (walls.length) Composite.remove(world, walls);
+      walls = [
+        Bodies.rectangle(W / 2, H + T / 2, W + T * 2, T, { isStatic: true }),
+        Bodies.rectangle(-T / 2, H / 2 - H * 2, T, H * 6, { isStatic: true }),
+        Bodies.rectangle(W + T / 2, H / 2 - H * 2, T, H * 6, { isStatic: true }),
+      ];
+      Composite.add(world, walls);
+    };
+    buildWalls();
+
+    // Batasi kecepatan supaya pil tidak menembus dinding saat dilempar kencang
+    const MAX = 38;
+    Events.on(engine, 'beforeUpdate', () => {
+      for (const b of bodies) {
+        const v = b.velocity;
+        const s = Math.hypot(v.x, v.y);
+        if (s > MAX) Body.setVelocity(b, { x: (v.x / s) * MAX, y: (v.y / s) * MAX });
+        if (b.position.y > H + 200 || b.position.x < -200 || b.position.x > W + 200) {
+          Body.setPosition(b, { x: W / 2, y: -100 });
+          Body.setVelocity(b, { x: 0, y: 0 });
+        }
+      }
+    });
+
+    // Seret dan lempar dengan mouse atau jari
+    const local = (e: PointerEvent) => {
+      const r = arena.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+    els.forEach((el, i) => {
+      let grip: any = null;
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        el.setPointerCapture(e.pointerId);
+        const p = local(e);
+        const b = bodies[i];
+        grip = Constraint.create({
+          pointA: p,
+          bodyB: b,
+          pointB: { x: p.x - b.position.x, y: p.y - b.position.y },
+          length: 0,
+          stiffness: 0.18,
+          damping: 0.08,
+        });
+        Composite.add(world, grip);
+        el.style.zIndex = '2';
+      });
+      el.addEventListener('pointermove', (e) => {
+        if (grip) grip.pointA = local(e);
+      });
+      const release = () => {
+        if (!grip) return;
+        Composite.remove(world, grip);
+        grip = null;
+        el.style.zIndex = '';
+      };
+      el.addEventListener('pointerup', release);
+      el.addEventListener('pointercancel', release);
+    });
+
+    // Gambar posisi tiap pil
+    const runner = Runner.create();
+    let raf = 0;
+    const draw = () => {
+      for (let i = 0; i < bodies.length; i++) {
+        const b = bodies[i];
+        const { w, h } = sizes[i];
+        els[i].style.transform = `translate(${b.position.x - w / 2}px, ${b.position.y - h / 2}px) rotate(${b.angle}rad)`;
+      }
+      raf = requestAnimationFrame(draw);
+    };
+
+    let timer = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        W = arena.clientWidth;
+        H = arena.clientHeight;
+        buildWalls();
+        for (const b of bodies) {
+          if (b.position.x > W) Body.setPosition(b, { x: W - 60, y: b.position.y });
+        }
+      }, 150);
+    });
+
+    let running = false;
+    return {
+      resume() {
+        if (running) return;
+        running = true;
+        Runner.run(runner, engine);
+        raf = requestAnimationFrame(draw);
+      },
+      pause() {
+        if (!running) return;
+        running = false;
+        Runner.stop(runner);
+        cancelAnimationFrame(raf);
+      },
+    };
+  }
+</script>

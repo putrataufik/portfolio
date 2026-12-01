@@ -1,0 +1,58 @@
+---
+// UCM Portal: daftar endpoint bergaya terminal. Contoh respons hanya ilustrasi.
+const colors: Record<string, string> = { GET: '#BFD0FF', POST: '#C8F03C', PUT: '#FFD166', DELETE: '#FF8A65' };
+const eps = [
+  { method: 'POST', path: '/ucmportal/register', desc: 'Creates a student account. The password is hashed with BCrypt before saving.', res: '{\n  "nim": 2023000001,\n  "name": "budi",\n  "major": "Informatics",\n  "level": "user"\n}' },
+  { method: 'POST', path: '/ucmportal/login', desc: 'Checks the name and password and returns a short user summary.', res: '{\n  "message": "Login successful",\n  "status": true,\n  "userSummary": { "name": "budi", "level": "user" }\n}' },
+  { method: 'GET', path: '/ucmportal/{username}/profile', desc: "Returns one user's profile for the profile page.", res: '{\n  "nim": 2023000001,\n  "name": "budi",\n  "major": "Informatics"\n}' },
+  { method: 'POST', path: '/ucmportal/{name}/saveform', desc: 'An organization submits an activity form with its logo, dates, description and Google Form link.', res: '"Form saved. Waiting for admin review."' },
+  { method: 'GET', path: '/ucmportal/{name}/accepted', desc: 'Lists every accepted activity for the home page.', res: '[\n  { "title": "UKM Fest", "type": "Event", "logo": "<image>" },\n  { "title": "Open recruitment", "type": "Recruitment", "logo": "<image>" }\n]' },
+  { method: 'GET', path: '/ucmportal/{name}/listrqform', desc: 'Admin view: every submitted form with the student who sent it.', res: '[\n  { "userName": "budi", "nim": 2023000001,\n    "major": "Informatics", "formTitle": "UKM Fest" }\n]' },
+  { method: 'PUT', path: '/ucmportal/{name}/updateform/{title}/{status}', desc: 'Admin accepts or rejects a form by changing its status.', res: '"Form status updated to accepted."' },
+  { method: 'GET', path: '/ucmportal/{name}/searchform/{title}', desc: 'Searches activity titles as the user types.', res: '[ "UKM Fest", "UKM Futsal Cup" ]' },
+  { method: 'GET', path: '/ucmportal/{name}/myforms', desc: 'Shows the activities a user has submitted and their status.', res: '[\n  { "id": 7, "title": "UKM Fest", "type": "Event",\n    "date_start": "2023-05-10", "status": "accepted" }\n]' },
+];
+const first = eps[0];
+---
+<section class="bg-ink px-6 py-28 text-paper md:px-14 md:py-32" data-api data-list={JSON.stringify(eps)} data-colors={JSON.stringify(colors)}>
+  <span class="font-mono text-sm font-bold uppercase text-blue">The interesting part</span>
+  <h2 class="mt-3.5 font-display text-[clamp(60px,8.4vw,120px)] uppercase leading-[0.88]">The API,<br />endpoint by endpoint<span class="text-blue">.</span></h2>
+  <p class="mt-7 max-w-[700px] text-xl leading-relaxed text-[#B9B4A8]">The part I built has no screen of its own, so here it is as a terminal. Pick an endpoint to see what it does and what it returns.</p>
+
+  <div class="mt-12 flex flex-wrap border-[3px] border-paper">
+    <div class="flex min-w-0 flex-[1_1_480px] flex-col border-b-[3px] border-paper lg:border-b-0 lg:border-r-[3px]">
+      <div class="border-b-2 border-[#3A3A3A] px-4.5 py-3 font-mono text-[13px] font-bold text-[#9A968C]">$ ucmportal --routes</div>
+      {eps.map((e, i) => (
+        <button type="button" data-pick={i} aria-pressed={i === 0 ? 'true' : 'false'}
+          class="flex items-center gap-3.5 border-b border-[#2A2A2A] px-4.5 py-3.5 text-left font-mono text-sm font-semibold hover:bg-[#1E1E1E] aria-pressed:bg-[#2A2A2A]">
+          <span class="w-16 flex-none py-1 text-center text-xs font-bold text-ink" style={`background:${colors[e.method]}`}>{e.method}</span>
+          <span class="flex-1 truncate">{e.path}</span>
+        </button>
+      ))}
+    </div>
+    <div class="flex min-w-0 flex-[1_1_420px] flex-col gap-4.5 bg-[#1A1A1A] p-6.5" aria-live="polite">
+      <div class="flex flex-wrap items-center gap-3">
+        <span data-f="method" class="px-3 py-1.5 font-mono text-[13px] font-bold text-ink" style={`background:${colors[first.method]}`}>{first.method}</span>
+        <span data-f="path" class="break-all font-mono text-[15px] font-bold">{first.path}</span>
+      </div>
+      <p data-f="desc" class="text-xl font-bold leading-snug">{first.desc}</p>
+      <span class="font-mono text-xs font-bold uppercase text-[#9A968C]">Example response</span>
+      <pre data-f="res" class="overflow-x-auto whitespace-pre-wrap border-2 border-[#3A3A3A] bg-ink p-4.5 font-mono text-sm leading-relaxed text-sky">{first.res}</pre>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-api]').forEach((root) => {
+    const list = JSON.parse(root.dataset.list!);
+    const colors = JSON.parse(root.dataset.colors!);
+    root.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const e = list[Number(btn.dataset.pick)];
+        root.querySelectorAll('[data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        root.querySelectorAll<HTMLElement>('[data-f]').forEach((el) => { el.textContent = e[el.dataset.f!]; });
+        root.querySelector<HTMLElement>('[data-f="method"]')!.style.background = colors[e.method];
+      });
+    });
+  });
+</script>

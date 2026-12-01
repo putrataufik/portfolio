@@ -1,0 +1,54 @@
+---
+import { Image } from 'astro:assets';
+import { site } from '../data/site';
+
+// Foto otomatis dipakai kalau ada file src/assets/photo.(jpg|jpeg|png|webp)
+const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/photo.{jpg,jpeg,png,webp}', { eager: true });
+const photo = Object.values(photos)[0]?.default;
+const [first, second, ...rest] = site.name.split(' ');
+---
+<section id="top" class="relative flex flex-wrap items-center gap-14 px-6 pb-20 pt-6 md:min-h-[780px] md:px-14 md:pt-10">
+  <div class="min-w-0 flex-[999_1_560px]" data-reveal>
+    <p class="font-mono text-sm font-semibold text-muted">// based in {site.location}</p>
+    <h1 class="mt-6 font-display text-[clamp(64px,10.5vw,150px)] leading-[1] md:leading-[0.88]">
+      {first}<br />{second}<br /><span class="text-blue">{rest.join(' ')}</span>
+    </h1>
+    <p class="mt-8 text-[clamp(24px,2.6vw,34px)] font-extrabold leading-tight tracking-tight">{site.role}</p>
+    <p class="mt-2 font-mono text-base font-semibold text-muted md:text-lg">{site.focus}</p>
+    <!-- <div class="mt-8 flex flex-wrap gap-3.5">
+      <a href="#projects" class="inline-flex min-h-14 items-center border-[3px] border-ink bg-blue px-7 text-[17px] font-extrabold text-white hover:bg-ink">View projects</a>
+      <a href="#skills" class="inline-flex min-h-14 items-center border-[3px] border-ink px-7 text-[17px] font-extrabold hover:bg-ink hover:text-paper">Play with skills</a>
+    </div> -->
+  </div>
+
+  <div class="grid flex-[1_1_480px] place-items-center [perspective:1200px]" data-reveal>
+    <div id="photo-tilt" class="relative aspect-[7/9] w-full max-w-[480px] transition-transform duration-300 ease-out">
+      <div aria-hidden="true" class="absolute inset-0 translate-x-[22px] translate-y-[22px] border-[3px] border-ink bg-blue"></div>
+      <div class="relative grid h-full w-full place-items-center overflow-hidden border-[3px] border-ink bg-card">
+        {photo ? (
+          <Image src={photo} alt={`Photo of ${site.name}`} widths={[420, 840]} sizes="(max-width: 768px) 90vw, 420px" class="h-full w-full object-cover" loading="eager" />
+        ) : (
+          <span class="font-mono text-sm font-semibold text-muted">[Your photo]</span>
+        )}
+      </div>
+      <span class="absolute -left-4 bottom-10 -rotate-6 bg-ink px-4 py-2.5 font-mono text-sm font-bold text-paper md:-left-8">hi, that's me 👋</span>
+    </div>
+  </div>
+</section>
+
+<script>
+  const el = document.getElementById('photo-tilt');
+  const fine = matchMedia('(pointer: fine)').matches;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (el && fine && !still) {
+    let raf = 0;
+    window.addEventListener('pointermove', (e) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const mx = e.clientX / innerWidth - 0.5;
+        const my = e.clientY / innerHeight - 0.5;
+        el.style.transform = `rotateX(${(-my * 10).toFixed(1)}deg) rotateY(${(mx * 14).toFixed(1)}deg)`;
+      });
+    });
+  }
+</script>
