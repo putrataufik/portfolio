@@ -1,18 +1,29 @@
 ---
-// Intro singkat (sekitar 1,6 detik) saat beranda pertama kali dibuka dalam satu sesi.
-// Klik untuk melewati. Tidak muncul untuk pengunjung yang memilih "kurangi gerakan".
+// Intro terminal saat beranda pertama kali dibuka dalam satu sesi.
+//
+//   guest@putrataufik:~$ whoami
+//   putra taufik — software developer · makassar
+//
+//   guest@putrataufik:~$ ./portfolio --start
+//   loading fonts ...... [ok]     <- benar-benar menunggu font selesai dimuat (maks 2 detik)
+//   loading projects ... [7 found]
+//   Ready.
+//
+//   WELCOME :)                    <- huruf ASCII besar berwarna biru (font figlet "ANSI Shadow")
+//
+//   press ENTER to continue_      <- di HP: "tap anywhere to continue_"
+//
+// Lanjut dengan Enter (atau tombol lain), klik, atau ketuk; otomatis lanjut setelah 3 detik.
+// Tombol, klik, atau ketukan juga melewati intro kapan pun.
+// Tidak muncul untuk pengunjung yang memilih "kurangi gerakan".
 import { site } from '../data/site';
-const letters = site.shortName.toUpperCase().split('');
+import { projects } from '../data/projects';
+
+const who = `${site.shortName.toLowerCase()} — software developer · ${site.location.split(',')[0].toLowerCase()}`;
 ---
-<div id="intro" class="intro" aria-hidden="true">
+<div id="intro" class="intro" aria-hidden="true" data-who={who} data-projects={projects.length}>
   <div class="intro-panel">
-    <p class="intro-tag font-mono text-sm font-semibold">// portfolio · {site.location}</p>
-    <p class="intro-name font-display uppercase">
-      {letters.map((ch, i) => (
-        <span class="intro-clip"><span class="intro-ch" style={`--i:${i}`}>{ch === ' ' ? ' ' : ch}</span></span>
-      ))}
-    </p>
-    <div class="intro-bar"><span></span></div>
+    <div id="intro-term" class="intro-term"></div>
   </div>
   <div class="intro-wipe"></div>
 </div>
@@ -24,17 +35,111 @@ const letters = site.shortName.toUpperCase().split('');
     if (!el) return;
     var seen = false;
     try { seen = sessionStorage.getItem('intro-seen') === '1'; sessionStorage.setItem('intro-seen', '1'); } catch (e) {}
-    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (seen || still) { el.remove(); return; }
+    if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.remove(); return; }
+
     el.classList.add('is-on');
     document.documentElement.classList.add('intro-lock');
-    var done = function () {
+
+    var term = document.getElementById('intro-term');
+    var touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
+    var done = false;
+
+    var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    var esc = function (s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+
+    // Mulai memuat font sejak awal, supaya sudah siap saat baris "loading fonts" muncul.
+    var fontsReady = Promise.race([
+      Promise.all(['400 1em Anton', '500 1em Archivo', '600 1em "JetBrains Mono"', '700 1em "JetBrains Mono"'].map(function (f) {
+        return document.fonts ? document.fonts.load(f) : null;
+      })).catch(function () {}),
+      sleep(2000),
+    ]);
+
+    function finish() {
+      if (done) return;
+      done = true;
+      window.removeEventListener('keydown', finish);
       el.classList.add('is-out');
       document.documentElement.classList.remove('intro-lock');
       setTimeout(function () { el.remove(); }, 900);
-    };
-    var t = setTimeout(done, 1600);
-    el.addEventListener('click', function () { clearTimeout(t); done(); });
+    }
+    window.addEventListener('keydown', finish);
+    el.addEventListener('pointerdown', finish);
+
+    function line(html, cls) {
+      var d = document.createElement('div');
+      if (cls) d.className = cls;
+      d.innerHTML = html;
+      term.appendChild(d);
+      return d;
+    }
+    var gap = function () { line('&nbsp;'); };
+
+    // "WELCOME :)" dalam huruf ASCII, dibuat dengan figlet (font "ANSI Shadow").
+    var WELCOME = [
+      "██╗    ██╗███████╗██╗      ██████╗ ██████╗ ███╗   ███╗███████╗       ██╗",
+      "██║    ██║██╔════╝██║     ██╔════╝██╔═══██╗████╗ ████║██╔════╝    ██╗╚██╗",
+      "██║ █╗ ██║█████╗  ██║     ██║     ██║   ██║██╔████╔██║█████╗      ╚═╝ ██║",
+      "██║███╗██║██╔══╝  ██║     ██║     ██║   ██║██║╚██╔╝██║██╔══╝      ██╗ ██║",
+      "╚███╔███╔╝███████╗███████╗╚██████╗╚██████╔╝██║ ╚═╝ ██║███████╗    ╚═╝██╔╝",
+      " ╚══╝╚══╝ ╚══════╝╚══════╝ ╚═════╝ ╚═════╝ ╚═╝     ╚═╝╚══════╝       ╚═╝"
+    ];
+
+    var PROMPT = '<span class="t-user">guest@putrataufik</span><span class="t-dim">:~$</span> ';
+    var CURSOR = '<span class="t-cursor"></span>';
+
+    async function type(cmd) {
+      var d = line(PROMPT + '<span class="t-cmd"></span>' + CURSOR);
+      var out = d.querySelector('.t-cmd');
+      for (var i = 0; i < cmd.length; i++) {
+        if (done) return;
+        await sleep(38 + Math.random() * 28);
+        out.textContent += cmd[i];
+      }
+      await sleep(120);
+      d.querySelector('.t-cursor').remove();
+    }
+
+    // Titik bertambah sampai `until` selesai (paling cepat `min` ms), lalu tampilkan hasilnya.
+    async function loading(label, until, min, result) {
+      var d = line(label + ' <span class="t-dim"></span>');
+      var dots = d.querySelector('span');
+      var finished = false;
+      Promise.all([until, sleep(min)]).then(function () { finished = true; });
+      while (!finished && !done) {
+        if (dots.textContent.length < 12) dots.textContent += '.';
+        await sleep(60);
+      }
+      d.insertAdjacentHTML('beforeend', ' <span class="t-ok">[' + result + ']</span>');
+    }
+
+    (async function run() {
+      await sleep(150);
+      await type('whoami');
+      if (done) return;
+      line(esc(el.dataset.who || ''));
+      gap();
+      await sleep(260);
+      await type('./portfolio --start');
+      if (done) return;
+      await loading('loading fonts', fontsReady, 360, 'ok');
+      await loading('loading projects', null, 220, (el.dataset.projects || '0') + ' found');
+      if (done) return;
+      line('Ready.');
+      await sleep(250);
+      var pre = document.createElement('pre');
+      pre.className = 't-welcome';
+      pre.setAttribute('aria-label', 'WELCOME :)');
+      term.appendChild(pre);
+      for (var r = 0; r < WELCOME.length && !done; r++) {
+        pre.textContent += (r ? '\n' : '') + WELCOME[r];
+        await sleep(55);
+      }
+      await sleep(300);
+      if (done) return;
+      line('<span class="t-dim">' + (touch ? 'tap anywhere to continue' : 'press ENTER to continue') + '</span><span class="t-under">_</span>');
+      setTimeout(finish, 3000);
+    })();
   })();
 </script>
 
@@ -45,7 +150,7 @@ const letters = site.shortName.toUpperCase().split('');
 
   .intro-panel {
     position: absolute; inset: 0; background: #111111; color: #EDEAE2;
-    display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 0 6vw;
+    padding: clamp(20px, 4vw, 56px);
     transition: transform .8s cubic-bezier(.8, 0, .2, 1);
   }
   .intro-wipe {
@@ -55,15 +160,29 @@ const letters = site.shortName.toUpperCase().split('');
   .intro.is-out .intro-panel { transform: translateY(-100%); }
   .intro.is-out .intro-wipe { transform: translateY(-100%); }
 
-  .intro-tag { color: #9A968C; opacity: 0; animation: intro-fade .5s ease .1s forwards; }
-  .intro-name { font-size: clamp(64px, 14vw, 220px); line-height: .9; display: flex; flex-wrap: wrap; }
-  .intro-clip { display: inline-block; overflow: hidden; }
-  .intro-ch { display: inline-block; transform: translateY(105%); animation: intro-up .7s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: calc(var(--i) * 45ms + 150ms); }
-  .intro-ch:nth-last-child(-n+1) { color: inherit; }
-  .intro-bar { height: 4px; width: min(420px, 60vw); background: #2A2A2A; }
-  .intro-bar span { display: block; height: 100%; width: 0; background: #2F5BFF; animation: intro-load 1.3s cubic-bezier(.6, 0, .3, 1) .2s forwards; }
+  .intro-term {
+    font-family: "JetBrains Mono", "JetBrains Mono fallback", monospace; font-weight: 600;
+    font-size: clamp(13px, 1.05vw, 16px); line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  .intro-term :global(.t-user) { color: #5B82FF; }
+  .intro-term :global(.t-dim) { color: #8A867C; }
+  .intro-term :global(.t-ok) { color: #5B82FF; }
+  .intro-term :global(.t-cursor) {
+    display: inline-block; width: .6em; height: 1.1em; margin-left: 2px; vertical-align: -.2em;
+    background: #EDEAE2; animation: t-blink 1s steps(1) infinite;
+  }
+  .intro-term :global(.t-under) { color: #EDEAE2; animation: t-blink 1s steps(1) infinite; }
+  .intro-term :global(.t-welcome) {
+    /* 73 kolom x 0,6 em = 43,8 em: ukuran huruf mengikuti lebar layar, maksimal 18px. */
+    /* Font sistem, bukan JetBrains Mono: file JetBrains Mono dari @fontsource tidak memuat
+       karakter blok/garis (█ ╗ ═), jadi seluruh banner memakai satu font monospace bawaan
+       perangkat supaya barisnya tetap rapi. */
+    margin: clamp(14px, 2.5vh, 26px) 0; color: #2F5BFF;
+    font-family: ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", "Courier New", monospace;
+    font-weight: 700;
+    font-size: min(18px, calc((100vw - 64px) / 44)); line-height: 1.05; white-space: pre;
+  }
 
-  @keyframes intro-up { to { transform: translateY(0); } }
-  @keyframes intro-fade { to { opacity: 1; } }
-  @keyframes intro-load { to { width: 100%; } }
+  @keyframes t-blink { 50% { opacity: 0; } }
 </style>

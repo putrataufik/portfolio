@@ -8,9 +8,27 @@
   --color-blue: #2F5BFF;
   --color-sky: #BFD0FF;
 
-  --font-display: "Anton", sans-serif;
-  --font-sans: "Archivo", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  /* "... fallback" = font cadangan yang ukurannya disamakan dengan font asli,
+     dipakai sebentar selama font asli belum selesai dimuat (lihat bawah dan astro.config.mjs). */
+  --font-display: "Anton", "Anton fallback", sans-serif;
+  --font-sans: "Archivo", "Archivo fallback", sans-serif;
+  --font-mono: "JetBrains Mono", "JetBrains Mono fallback", monospace;
+}
+
+/* Font cadangan untuk Anton: Arial Bold yang diperkecil dan diatur tinggi barisnya
+   supaya mendekati Anton. Angka dihitung dari data metrik font capsize (yang dipakai
+   fontaine): size-adjust = 828/983 (lebar rata-rata Anton : Arial Bold),
+   ascent = 2409/2048/0,8423, descent = 674/2048/0,8423. Sengaja ditulis manual karena
+   fontaine memakai Arial biasa (tipis), sedangkan Anton tebal; itulah yang membuat
+   judul tampak "normal lalu tebal". */
+@font-face {
+  font-family: "Anton fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold");
+  font-weight: 400;
+  size-adjust: 84.23%;
+  ascent-override: 139.65%;
+  descent-override: 39.07%;
+  line-gap-override: 0%;
 }
 
 html { scroll-behavior: smooth; }

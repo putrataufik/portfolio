@@ -6,6 +6,11 @@ import '@fontsource/archivo/800.css';
 import '@fontsource/jetbrains-mono/600.css';
 import '@fontsource/jetbrains-mono/700.css';
 import '../styles/global.css';
+// File font yang langsung terlihat saat halaman dibuka. Di-preload supaya browser
+// mengunduhnya bersamaan dengan HTML, bukan menunggu CSS selesai dibaca dulu.
+import antonUrl from '@fontsource/anton/files/anton-latin-400-normal.woff2?url';
+import archivoUrl from '@fontsource/archivo/files/archivo-latin-500-normal.woff2?url';
+import monoUrl from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff2?url';
 import { site } from '../data/site';
 import Cursor from '../components/Cursor.astro';
 
@@ -31,6 +36,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:url" content={canonical} />
     <meta name="theme-color" content={theme} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={antonUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={archivoUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoUrl} as="font" type="font/woff2" crossorigin />
   </head>
   <body class="font-sans antialiased overflow-x-hidden">
     <slot />
