@@ -2,7 +2,6 @@
 export const site = {
   name: "Putra Taufik Syaharuddin",
   shortName: "Putra Taufik",
-  role: "I'm a Software Developer",
   focus: "Web App · Mobile App",
   location: "Makassar, Indonesia",
   email: "", // contoh: 'halo@putrataufik.dev'

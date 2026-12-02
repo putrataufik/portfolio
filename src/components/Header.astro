@@ -1,13 +1,19 @@
 ---
 import { site } from '../data/site';
+import { getLang, useT } from '../i18n';
+import LangSwitch from './LangSwitch.astro';
+
+const t = useT(getLang(Astro.currentLocale));
 ---
-<header class="relative z-10 flex flex-wrap items-center justify-between gap-4 px-6 py-6 md:px-14 md:py-7">
+<header class="relative z-10 flex flex-wrap items-center justify-between gap-4 md:gap-9 px-6 py-6 md:px-14 md:py-7">
   <a href="#top" class="font-mono text-lg font-bold tracking-tight md:text-[22px]">
     {site.shortName}<span class="cursor-blink text-blue">_</span>
   </a>
-  <nav aria-label="Main navigation" class="flex flex-wrap items-center gap-6 text-sm font-extrabold uppercase tracking-[0.06em] md:gap-9 md:text-[15px]">
-    <a href="#projects" class="hover:text-blue">Projects</a>
-    <a href="#skills" class="hover:text-blue">Skills</a>
-    <a href="#contact" data-magnetic="0.25" class="inline-flex min-h-11 items-center bg-ink px-5 text-paper hover:bg-blue">Contact</a>
+  <!-- Di HP: logo dan EN/ID di baris atas, menu di baris bawah. Di layar lebar: EN/ID paling kanan. -->
+  <LangSwitch class="md:order-last" />
+  <nav aria-label={t('nav.main')} class="flex w-full flex-wrap items-center gap-6 text-sm font-extrabold uppercase tracking-[0.06em] md:ml-auto md:w-auto md:gap-9 md:text-[15px]">
+    <a href="#projects" class="hover:text-blue">{t('nav.projects')}</a>
+    <a href="#skills" class="hover:text-blue">{t('nav.skills')}</a>
+    <a href="#contact" data-magnetic="0.25" class="inline-flex min-h-11 items-center bg-ink px-5 text-paper hover:bg-blue">{t('nav.contact')}</a>
   </nav>
 </header>

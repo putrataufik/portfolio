@@ -1,8 +1,11 @@
 ---
 // Cover kartu untuk aplikasi internal (tanpa screenshot): bingkai browser berisi
 // wireframe abstrak, sedikit dimiringkan, dengan cap "Confidential" di atasnya.
+import { getLang, useT } from '../i18n';
+
 interface Props { color: string }
 const { color } = Astro.props;
+const t = useT(getLang(Astro.currentLocale));
 const bars = [42, 66, 52, 80, 58, 92, 70, 86, 62, 76];
 ---
 <div class="cover-img absolute inset-0 grid place-items-center p-6 lg:p-10" style={`background:${color}`} aria-hidden="true">
@@ -34,6 +37,6 @@ const bars = [42, 66, 52, 80, 58, 92, 70, 86, 62, 76];
   </div>
 </div>
 <span class="relative -rotate-6 border-[3px] border-[#E63946] bg-card px-4 py-2 text-center font-display text-3xl uppercase text-[#E63946] shadow-[4px_4px_0_#E63946] lg:text-4xl">
-  Confidential
-  <span class="block font-mono text-[11px] font-bold">Internal company app</span>
+  {t('confidential.stamp')}
+  <span class="block font-mono text-[11px] font-bold">{t('confidential.card')}</span>
 </span>

@@ -1,7 +1,10 @@
 ---
 // Pengganti screenshot untuk aplikasi internal: bingkai browser berisi wireframe abstrak + cap "Confidential".
+import { getLang, useT } from '../../i18n';
+
 interface Props { url?: string; variant?: 'dashboard' | 'workshop' }
 const { url = 'internal app', variant = 'dashboard' } = Astro.props;
+const t = useT(getLang(Astro.currentLocale));
 ---
 <section class="px-6 pb-10 pt-24 md:px-14">
   <div class="relative mx-auto max-w-[1180px]" data-reveal>
@@ -38,8 +41,8 @@ const { url = 'internal app', variant = 'dashboard' } = Astro.props;
       </div>
     </div>
     <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-6 border-[4px] border-[#E63946] bg-card/90 px-6 py-3 text-center">
-      <span class="block font-display text-[clamp(36px,5vw,64px)] uppercase leading-none text-[#E63946]">Confidential</span>
-      <span class="mt-1 block font-mono text-xs font-bold uppercase text-[#E63946]">Internal company app · screenshots not shown</span>
+      <span class="block font-display text-[clamp(36px,5vw,64px)] uppercase leading-none text-[#E63946]">{t('confidential.stamp')}</span>
+      <span class="mt-1 block font-mono text-xs font-bold uppercase text-[#E63946]">{t('confidential.detail')}</span>
     </div>
   </div>
 </section>

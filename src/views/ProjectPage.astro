@@ -1,0 +1,199 @@
+---
+// Isi halaman detail proyek, dipakai oleh src/pages/projects/[slug].astro (English)
+// dan src/pages/id/projects/[slug].astro (Bahasa Indonesia).
+import Base from '../layouts/Base.astro';
+import Browser from '../components/detail/Browser.astro';
+import Phone from '../components/detail/Phone.astro';
+import Shot from '../components/detail/Shot.astro';
+import Gallery from '../components/detail/Gallery.astro';
+import Tenants from '../components/detail/Tenants.astro';
+import Compare from '../components/detail/Compare.astro';
+import Steps from '../components/detail/Steps.astro';
+import Receipt from '../components/detail/Receipt.astro';
+import ApiExplorer from '../components/detail/ApiExplorer.astro';
+import Confidential from '../components/detail/Confidential.astro';
+import DashboardDemo from '../components/detail/DashboardDemo.astro';
+import WorkshopFlow from '../components/detail/WorkshopFlow.astro';
+import LangSwitch from '../components/LangSwitch.astro';
+import { getProjects } from '../data/projects';
+import { site } from '../data/site';
+import { getLang, url, useT } from '../i18n';
+
+interface Props { index: number }
+const { index } = Astro.props;
+const lang = getLang(Astro.currentLocale);
+const t = useT(lang);
+const projects = getProjects(lang);
+const p = projects[index];
+const total = projects.length;
+const next = projects[(index + 1) % total];
+const nextIndex = (index + 1) % total;
+const pad = (n: number) => String(n + 1).padStart(2, '0');
+
+const dark = p.heroText !== '#111111';
+const muted = dark ? 'opacity-60' : 'opacity-70';
+const rule = dark ? 'border-white/30' : 'border-ink';
+const accentName = p.nameAccent && p.name.endsWith(p.nameAccent) ? p.nameAccent : '';
+const baseName = accentName ? p.name.slice(0, -accentName.length) : p.name;
+const nextDark = next.heroText !== '#111111';
+---
+<Base title={`${p.name} · ${site.name}`} description={p.summary} theme={p.color}>
+  <!-- PEMBUKA -->
+  <section class="border-b-[3px] border-ink px-6 pb-18 md:px-14" style={`background:${p.color};color:${p.heroText};view-transition-name:project-${p.slug}`}>
+    <header class="flex flex-wrap items-center justify-between gap-4 py-7 md:gap-9">
+      <a href={url(lang, '/')} class="font-mono text-lg font-bold tracking-tight md:text-[22px]">{site.shortName}<span class="cursor-blink" style={`color:${p.accent}`}>_</span></a>
+      <LangSwitch class="md:order-last" />
+      <nav aria-label={t('detail.nav')} class="flex w-full flex-wrap items-center gap-x-7 gap-y-2 text-sm font-extrabold uppercase tracking-[0.06em] md:ml-auto md:w-auto md:text-[15px]">
+        <a href={url(lang, '/#projects')} class="hover:underline">{t('detail.all')}</a>
+        <a href={url(lang, `/projects/${next.slug}/`)} class="hover:underline">{t('detail.next')}</a>
+      </nav>
+    </header>
+
+    <div class="mt-10 flex flex-wrap items-center gap-3.5 font-mono text-[13px] font-bold uppercase md:mt-14">
+      <span class="font-display text-[28px] font-normal" style={`color:${p.accent}`}>{pad(index)} / {String(total).padStart(2, '0')}</span>
+      {p.badges.map((b, i) => (
+        <span class="border-2 px-3 py-1.5" style={i === 0 ? `background:${p.accent};border-color:${p.accent};color:${p.accent === '#111111' ? '#FFFFFF' : '#111111'}` : `border-color:${p.heroText}`}>{b}</span>
+      ))}
+    </div>
+    <h1 class="mt-5 font-display text-[clamp(72px,16vw,230px)] uppercase leading-[0.85]">
+      {baseName}{accentName && <span style={`color:${p.accent}`}>{accentName}</span>}
+    </h1>
+    <p class="mt-7 max-w-[820px] text-[clamp(20px,1.8vw,26px)] font-semibold leading-snug">{p.summary}</p>
+
+    <dl class={`mt-12 grid grid-cols-1 gap-6 border-t-2 pt-6 sm:grid-cols-2 lg:grid-cols-4 ${rule}`}>
+      {p.meta.map((m) => (
+        <div class="flex flex-col gap-1.5">
+          <dt class={`font-mono text-xs font-bold uppercase ${muted}`}>{m.label}</dt>
+          <dd class="text-lg font-bold">{m.value}</dd>
+        </div>
+      ))}
+      {p.links.length > 0 && (
+        <div class="flex flex-col gap-2.5">
+          <dt class={`font-mono text-xs font-bold uppercase ${muted}`}>{t('detail.links')}</dt>
+          <dd class="flex flex-wrap gap-2.5">
+            {p.links.map((l, i) => (
+              <a href={l.href} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center border-2 px-4.5 text-[15px] font-extrabold"
+                style={i === 0 ? `background:${p.heroText};color:${p.color};border-color:${p.heroText}` : `border-color:${p.heroText}`}>{l.label}</a>
+            ))}
+          </dd>
+        </div>
+      )}
+    </dl>
+  </section>
+
+  <main>
+    <!-- SHOWCASE -->
+    {p.confidential && <Confidential url={p.showcase.url} variant={p.feature === 'workshop' ? 'workshop' : 'dashboard'} />}
+    {!p.confidential && p.devices.length === 2 && (
+      <section class="px-6 pb-10 pt-24 md:px-14">
+        <div class="relative mx-auto max-w-[1180px] pb-16 md:pr-36" data-reveal>
+          <Browser url={p.showcase.url} class="shadow-[18px_18px_0_#2F5BFF]">
+            <div class="aspect-[16/9]"><Shot slug={p.slug} file={p.showcase.desktop} label="Screenshot desktop" sizes="(max-width: 1200px) 90vw, 1040px" /></div>
+          </Browser>
+          <Phone class="absolute -bottom-2 right-0 hidden w-[250px] shadow-[14px_14px_0_#BFD0FF] md:block">
+            <Shot slug={p.slug} file={p.showcase.mobile?.[0]} label="Screenshot mobile" sizes="250px" />
+          </Phone>
+        </div>
+      </section>
+    )}
+    {!p.confidential && p.devices.length === 1 && p.devices[0] === 'desktop' && (
+      <section class="px-6 pb-10 pt-24 md:px-14">
+        <div class="mx-auto max-w-[1180px]" data-reveal>
+          <Browser url={p.showcase.url} class="shadow-[18px_18px_0_#111111]">
+            <div class="aspect-[16/9]"><Shot slug={p.slug} file={p.showcase.desktop} label="Screenshot desktop" sizes="(max-width: 1200px) 90vw, 1180px" /></div>
+          </Browser>
+        </div>
+      </section>
+    )}
+    {!p.confidential && p.devices.length === 1 && p.devices[0] === 'mobile' && (
+      <section class="flex items-end justify-center px-6 pb-10 pt-24 md:px-14" data-reveal>
+        {(p.showcase.mobile ?? []).map((file, i, arr) => (
+          <Phone
+            class:list={[i === 1 ? 'relative z-10 w-[260px] shadow-[16px_16px_0_#2F5BFF] md:w-[300px]' : 'hidden w-[260px] md:block']}
+            style={arr.length === 3 && i !== 1 ? `transform: rotate(${i === 0 ? -8 : 8}deg) translate(${i === 0 ? 40 : -40}px, 30px)` : undefined}>
+            <Shot slug={p.slug} file={file} label={`Mobile: ${file.replace(/-/g, ' ')}`} sizes="300px" />
+          </Phone>
+        ))}
+      </section>
+    )}
+
+    <!-- MASALAH DAN SOLUSI -->
+    {p.chatStyle ? (
+      <section class="mx-auto flex w-full max-w-[1180px] flex-col gap-5.5 px-6 py-28 md:px-14">
+        <span class="font-mono text-sm font-bold uppercase text-muted">{t('detail.problemSolution')}</span>
+        <p class="max-w-[720px] self-end rounded-[28px_28px_6px_28px] bg-ink px-6.5 py-5.5 text-[clamp(20px,2vw,28px)] font-bold leading-snug text-paper" data-reveal>{p.problem}</p>
+        <p class="max-w-[760px] self-start rounded-[28px_28px_28px_6px] border-[3px] border-ink bg-sky px-6.5 py-5.5 text-[clamp(20px,2vw,28px)] font-bold leading-snug" data-reveal>{p.solution}</p>
+      </section>
+    ) : (
+      <section class="grid grid-cols-1 gap-12 px-6 py-28 md:grid-cols-2 md:px-14">
+        <div class="flex flex-col gap-4.5 border-t-[3px] border-ink pt-6" data-reveal>
+          <span class="font-mono text-sm font-bold uppercase text-muted">{t('detail.problem')}</span>
+          <p class="text-[clamp(24px,2.4vw,34px)] font-extrabold leading-tight tracking-tight">{p.problem}</p>
+        </div>
+        <div class="flex flex-col gap-4.5 border-t-[3px] border-blue pt-6" data-reveal>
+          <span class="font-mono text-sm font-bold uppercase text-blue">{t('detail.solution')}</span>
+          <p class="text-[clamp(24px,2.4vw,34px)] font-extrabold leading-tight tracking-tight">{p.solution}</p>
+        </div>
+      </section>
+    )}
+
+    <!-- BAGIAN KHAS DAN GALERI (urutan disesuaikan per proyek) -->
+    {p.feature === 'tenants' && (<><Gallery project={p} /><Tenants /></>)}
+    {p.feature === 'compare' && (<><Compare /><Gallery project={p} light /></>)}
+    {p.feature === 'steps' && (<><Steps slug={p.slug} /><Gallery project={p} light /></>)}
+    {p.feature === 'receipt' && (<><Receipt /><Gallery project={p} /></>)}
+    {p.feature === 'api' && (<><ApiExplorer /><Gallery project={p} light /></>)}
+    {p.feature === 'dashboard' && <DashboardDemo />}
+    {p.feature === 'workshop' && <WorkshopFlow />}
+
+    <!-- UNDER THE HOOD / HIGHLIGHTS -->
+    <section class="px-6 py-28 md:px-14">
+      <h2 class="border-b-[3px] border-ink pb-4.5 font-display text-[clamp(56px,6.3vw,90px)] uppercase leading-[0.9]" data-reveal>{p.confidential ? t('detail.highlights') : t('detail.hood')}</h2>
+      <div class="mt-9 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {p.hood.map((h, i) => (
+          <div class="flex flex-col gap-3 border-[3px] border-ink bg-card p-5.5" data-reveal>
+            <span class="font-display text-[40px] text-blue">{String(i + 1).padStart(2, '0')}</span>
+            <span class="text-xl font-extrabold">{h.title}</span>
+            <span class="leading-relaxed">{h.text}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PROYEK BERIKUTNYA -->
+  <a href={url(lang, `/projects/${next.slug}/`)} class="next-link block border-t-[3px] border-ink px-6 pb-28 pt-22 md:px-14" style={`background:${next.color};color:${next.heroText}`}>
+    <span class="font-mono text-sm font-bold uppercase" class:list={[nextDark ? 'opacity-70' : '']}>{nextIndex === 0 ? t('detail.backToStart') : t('detail.nextProject')} · {pad(nextIndex)} / {String(total).padStart(2, '0')} · {next.label}</span>
+    <span class="mt-4.5 block font-display text-[clamp(64px,14vw,200px)] uppercase leading-[0.85]">{next.name} <span class="arrow inline-block" style={`color:${next.accent}`}>→</span></span>
+  </a>
+
+  <!-- Lightbox: klik screenshot untuk memperbesar -->
+  <dialog id="lightbox" class="m-auto max-h-[92vh] max-w-[92vw] border-[3px] border-ink bg-ink p-0 backdrop:bg-black/80">
+    <form method="dialog" class="flex justify-end bg-ink"><button class="min-h-11 px-4 font-mono text-sm font-bold text-paper" aria-label={t('detail.close').replace(' ✕', '')}>{t('detail.close')}</button></form>
+    <img alt="" class="block max-h-[84vh] w-auto max-w-[92vw]" />
+  </dialog>
+</Base>
+
+<style>
+  .arrow { transition: transform .4s cubic-bezier(.2,.7,.2,1); }
+  .next-link:hover .arrow { transform: translateX(24px); }
+  @media (prefers-reduced-motion: reduce) { .arrow { transition: none; } }
+</style>
+
+<script>
+  const dlg = document.getElementById('lightbox') as HTMLDialogElement | null;
+  const big = dlg?.querySelector('img');
+  document.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const img = btn.querySelector('img');
+      if (!img || !dlg || !big) return;
+      big.srcset = img.srcset;
+      big.sizes = '92vw';
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      dlg.showModal();
+    });
+  });
+  dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+</script>

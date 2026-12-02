@@ -1,20 +1,34 @@
 ---
 // Galesong Dashboard: ilustrasi interaktif dengan data karangan (bukan data perusahaan).
 // Menunjukkan dua hal yang dikerjakan: akses khusus direktur dan filter tanggal, perusahaan, cabang.
-const companies = ['Company A', 'Company B'];
-const branches = ['All branches', 'Branch 1', 'Branch 2', 'Branch 3'];
-const ranges = ['This month', 'This quarter', 'This year'];
+import { getLang, tr, useT } from '../../i18n';
+
+const lang = getLang(Astro.currentLocale);
+const t = useT(lang);
+const L = tr(lang);
+const companies = [L({ en: 'Company A', id: 'Perusahaan A' }), L({ en: 'Company B', id: 'Perusahaan B' })];
+const branch = L({ en: 'Branch', id: 'Cabang' });
+const branches = [L({ en: 'All branches', id: 'Semua cabang' }), `${branch} 1`, `${branch} 2`, `${branch} 3`];
+const ranges = [L({ en: 'This month', id: 'Bulan ini' }), L({ en: 'This quarter', id: 'Kuartal ini' }), L({ en: 'This year', id: 'Tahun ini' })];
+// Label yang dipakai script di bawah saat angka diacak ulang.
+const labels = {
+  locale: lang === 'id' ? 'id-ID' : 'en-US',
+  sales: [L({ en: 'Units sold', id: 'Unit terjual' }), L({ en: 'Revenue (Rp bn)', id: 'Pendapatan (Rp miliar)' }), L({ en: 'Target reached', id: 'Target tercapai' })],
+  after: [L({ en: 'Services done', id: 'Servis selesai' }), L({ en: 'Parts sold (Rp m)', id: 'Penjualan part (Rp juta)' }), L({ en: 'Customer return', id: 'Customer kembali' })],
+  salesChart: L({ en: 'Units sold per month', id: 'Unit terjual per bulan' }),
+  afterChart: L({ en: 'Services per month', id: 'Servis per bulan' }),
+};
 ---
-<section class="bg-ink px-6 py-28 text-paper md:px-14 md:py-32" data-dash>
-  <span class="font-mono text-sm font-bold uppercase text-[#C8F03C]">What I built</span>
-  <h2 class="mt-3.5 font-display text-[clamp(60px,8.4vw,120px)] uppercase leading-[0.88]">For directors'<br />eyes only<span class="text-blue">.</span></h2>
-  <p class="mt-7 max-w-[760px] text-xl leading-relaxed text-[#B9B4A8]">Two dashboards, sales and after-sales, that only the director role can open. Every chart follows three filters: date range, company and branch. Try it below.</p>
+<section class="bg-ink px-6 py-28 text-paper md:px-14 md:py-32" data-dash data-labels={JSON.stringify(labels)}>
+  <span class="font-mono text-sm font-bold uppercase text-[#C8F03C]">{t('detail.built')}</span>
+  <h2 class="mt-3.5 font-display text-[clamp(60px,8.4vw,120px)] uppercase leading-[0.88]">{L({ en: "For directors'", id: 'Khusus untuk' })}<br />{L({ en: 'eyes only', id: 'direktur' })}<span class="text-blue">.</span></h2>
+  <p class="mt-7 max-w-[760px] text-xl leading-relaxed text-[#B9B4A8]">{L({ en: 'Two dashboards, sales and after-sales, that only the director role can open. Every chart follows three filters: date range, company and branch. Try it below.', id: 'Dua dashboard, sales dan after-sales, yang cuma bisa dibuka role direktur. Semua grafiknya mengikuti tiga filter: rentang tanggal, perusahaan, dan cabang. Silakan dicoba.' })}</p>
 
   <div class="mt-12 flex flex-wrap items-center gap-3">
-    <span class="font-mono text-sm font-bold uppercase text-[#9A968C]">View as</span>
-    <div role="tablist" aria-label="Role" class="flex border-2 border-paper">
-      <button type="button" role="tab" data-role="director" aria-selected="true" class="min-h-11 px-4.5 font-mono text-sm font-bold aria-selected:bg-[#C8F03C] aria-selected:text-ink">Director</button>
-      <button type="button" role="tab" data-role="staff" aria-selected="false" class="min-h-11 px-4.5 font-mono text-sm font-bold aria-selected:bg-[#C8F03C] aria-selected:text-ink">Other staff</button>
+    <span class="font-mono text-sm font-bold uppercase text-[#9A968C]">{L({ en: 'View as', id: 'Lihat sebagai' })}</span>
+    <div role="tablist" aria-label={t('detail.role')} class="flex border-2 border-paper">
+      <button type="button" role="tab" data-role="director" aria-selected="true" class="min-h-11 px-4.5 font-mono text-sm font-bold aria-selected:bg-[#C8F03C] aria-selected:text-ink">{L({ en: 'Director', id: 'Direktur' })}</button>
+      <button type="button" role="tab" data-role="staff" aria-selected="false" class="min-h-11 px-4.5 font-mono text-sm font-bold aria-selected:bg-[#C8F03C] aria-selected:text-ink">{L({ en: 'Other staff', id: 'Staf lain' })}</button>
     </div>
   </div>
 
@@ -22,8 +36,8 @@ const ranges = ['This month', 'This quarter', 'This year'];
     <!-- Ditolak -->
     <div data-denied class="hidden min-h-[420px] flex-col items-center justify-center gap-4 p-10 text-center">
       <span class="font-display text-7xl" aria-hidden="true">🔒</span>
-      <span class="font-display text-4xl uppercase">Access denied</span>
-      <span class="max-w-[420px] text-lg">This dashboard is limited to the director role. Other roles are sent back before any data loads.</span>
+      <span class="font-display text-4xl uppercase">{L({ en: 'Access denied', id: 'Akses ditolak' })}</span>
+      <span class="max-w-[420px] text-lg">{L({ en: 'This dashboard is limited to the director role. Other roles are sent back before any data loads.', id: 'Dashboard ini hanya untuk role direktur. Role lain sudah ditolak sebelum datanya dimuat.' })}</span>
     </div>
 
     <!-- Dashboard -->
@@ -34,11 +48,11 @@ const ranges = ['This month', 'This quarter', 'This year'];
           <button type="button" role="tab" data-tab="after" aria-selected="false" class="min-h-11 px-4.5 text-[15px] font-extrabold uppercase aria-selected:bg-ink aria-selected:text-paper">After sales</button>
         </div>
         <div class="flex flex-wrap gap-2.5">
-          <label class="sr-only" for="f-range">Date range</label>
+          <label class="sr-only" for="f-range">{L({ en: 'Date range', id: 'Rentang tanggal' })}</label>
           <select id="f-range" data-f class="min-h-11 border-2 border-ink bg-white px-3 font-mono text-sm font-bold">{ranges.map((r) => <option>{r}</option>)}</select>
-          <label class="sr-only" for="f-company">Company</label>
+          <label class="sr-only" for="f-company">{L({ en: 'Company', id: 'Perusahaan' })}</label>
           <select id="f-company" data-f class="min-h-11 border-2 border-ink bg-white px-3 font-mono text-sm font-bold">{companies.map((r) => <option>{r}</option>)}</select>
-          <label class="sr-only" for="f-branch">Branch</label>
+          <label class="sr-only" for="f-branch">{branch}</label>
           <select id="f-branch" data-f class="min-h-11 border-2 border-ink bg-white px-3 font-mono text-sm font-bold">{branches.map((r) => <option>{r}</option>)}</select>
         </div>
       </div>
@@ -53,19 +67,21 @@ const ranges = ['This month', 'This quarter', 'This year'];
       </div>
 
       <div class="border-2 border-ink bg-white p-4">
-        <div class="flex justify-between font-mono text-xs font-bold uppercase text-muted"><span data-chart-title>—</span><span>Jan – Dec</span></div>
+        <div class="flex justify-between font-mono text-xs font-bold uppercase text-muted"><span data-chart-title>—</span><span>{L({ en: 'Jan – Dec', id: 'Jan – Des' })}</span></div>
         <div class="mt-4 flex h-[220px] items-end gap-1.5 md:gap-2.5" data-bars>
           {Array.from({ length: 12 }).map(() => <span class="flex-1 bg-blue transition-[height] duration-500 ease-out" style="height:10%"></span>)}
         </div>
       </div>
     </div>
   </div>
-  <p class="mt-4 font-mono text-xs font-bold uppercase text-[#9A968C]">Illustration with made-up numbers · the real dashboard is internal</p>
+  <p class="mt-4 font-mono text-xs font-bold uppercase text-[#9A968C]">{L({ en: 'Illustration with made-up numbers · the real dashboard is internal', id: 'Ilustrasi dengan angka karangan · dashboard aslinya internal' })}</p>
 </section>
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-dash]').forEach((root) => {
     let tab = 'sales';
+    const labels = JSON.parse(root.dataset.labels!);
+    const fmt = (n: number, d = 0) => n.toLocaleString(labels.locale, { minimumFractionDigits: d, maximumFractionDigits: d });
     const board = root.querySelector<HTMLElement>('[data-board]')!;
     const denied = root.querySelector<HTMLElement>('[data-denied]')!;
     const selects = Array.from(root.querySelectorAll<HTMLSelectElement>('[data-f]'));
@@ -78,13 +94,13 @@ const ranges = ['This month', 'This quarter', 'This year'];
       const r = rand([...key].reduce((a, c) => a + c.charCodeAt(0) * 31, 7));
       const scale = [1, 3, 12][selects[0].selectedIndex] * (selects[2].selectedIndex === 0 ? 3 : 1);
       const kpi = tab === 'sales'
-        ? [['Units sold', Math.round((20 + r() * 40) * scale)], ['Revenue (Rp bn)', ((1 + r() * 3) * scale).toFixed(1)], ['Target reached', Math.round(70 + r() * 30) + '%']]
-        : [['Services done', Math.round((60 + r() * 90) * scale)], ['Parts sold (Rp m)', Math.round((80 + r() * 200) * scale)], ['Customer return', Math.round(55 + r() * 35) + '%']];
+        ? [[labels.sales[0], fmt(Math.round((20 + r() * 40) * scale))], [labels.sales[1], fmt((1 + r() * 3) * scale, 1)], [labels.sales[2], Math.round(70 + r() * 30) + '%']]
+        : [[labels.after[0], fmt(Math.round((60 + r() * 90) * scale))], [labels.after[1], fmt(Math.round((80 + r() * 200) * scale))], [labels.after[2], Math.round(55 + r() * 35) + '%']];
       kpi.forEach(([l, v], i) => {
         root.querySelector(`[data-k-label="${i}"]`)!.textContent = String(l);
         root.querySelector(`[data-k-value="${i}"]`)!.textContent = String(v);
       });
-      root.querySelector('[data-chart-title]')!.textContent = tab === 'sales' ? 'Units sold per month' : 'Services per month';
+      root.querySelector('[data-chart-title]')!.textContent = tab === 'sales' ? labels.salesChart : labels.afterChart;
       bars.forEach((b) => { b.style.height = `${25 + r() * 70}%`; });
     };
 

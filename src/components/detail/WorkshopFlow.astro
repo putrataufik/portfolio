@@ -1,45 +1,51 @@
 ---
 // Vehicle Service App: alur work order (WO) melewati setiap peran di bengkel.
 // Wireframe di sini digambar ulang secara umum dengan data karangan, bukan tampilan aslinya.
+import { getLang, tr, useT } from '../../i18n';
+
+const lang = getLang(Astro.currentLocale);
+const t = useT(lang);
+const L = tr(lang);
+const tvName = L({ en: 'Waiting-room TV', id: 'TV ruang tunggu' });
 const roles = [
   {
     id: 'advisor', name: 'Service Advisor', short: 'Advisor',
-    text: 'Receives the customer, records the booking and opens a work order (WO).',
-    modules: ['Customers', 'Bookings', 'Work orders', 'Waiting-room TV screen'],
+    text: L({ en: 'Receives the customer, records the booking and opens a work order (WO).', id: 'Menerima customer, mencatat booking, lalu membuka work order (WO).' }),
+    modules: [L({ en: 'Customers', id: 'Customer' }), 'Booking', 'Work order', L({ en: 'Waiting-room TV screen', id: 'Layar TV ruang tunggu' })],
   },
   {
     id: 'foreman', name: 'Foreman', short: 'Foreman',
-    text: 'Reviews incoming WOs on a kanban board, assigns them to mechanics and checks that the finished job matches the WO.',
-    modules: ['Kanban board', 'Assign to mechanic', 'Approve or return WO'],
+    text: L({ en: 'Reviews incoming WOs on a kanban board, assigns them to mechanics and checks that the finished job matches the WO.', id: 'Mengecek WO yang masuk di kanban board, membagikannya ke mekanik, dan memastikan hasil kerjanya sesuai WO.' }),
+    modules: ['Kanban board', L({ en: 'Assign to mechanic', id: 'Bagikan ke mekanik' }), L({ en: 'Approve or return WO', id: 'Setujui atau kembalikan WO' })],
   },
   {
-    id: 'mechanic', name: 'Mechanic', short: 'Mechanic',
-    text: 'Ticks off each task in the WO checklist. The checklist also feeds the mechanics\' KPI.',
-    modules: ['Job checklist', 'KPI records'],
+    id: 'mechanic', name: L({ en: 'Mechanic', id: 'Mekanik' }), short: L({ en: 'Mechanic', id: 'Mekanik' }),
+    text: L({ en: "Ticks off each task in the WO checklist. The checklist also feeds the mechanics' KPI.", id: 'Mencentang tiap pekerjaan di checklist WO. Checklist ini juga dipakai untuk KPI mekanik.' }),
+    modules: [L({ en: 'Job checklist', id: 'Checklist pekerjaan' }), L({ en: 'KPI records', id: 'Catatan KPI' })],
   },
   {
     id: 'partman', name: 'Partman', short: 'Parts',
-    text: 'Checks whether the parts a WO asks for are in stock, and manages the parts warehouse.',
-    modules: ['WO part requests', 'Purchasing', 'Part transfers', 'Stock management', 'Stock opname'],
+    text: L({ en: 'Checks whether the parts a WO asks for are in stock, and manages the parts warehouse.', id: 'Mengecek apakah part yang diminta WO ada stoknya, sekaligus mengurus gudang part.' }),
+    modules: [L({ en: 'WO part requests', id: 'Permintaan part WO' }), 'Purchasing', L({ en: 'Part transfers', id: 'Transfer part' }), L({ en: 'Stock management', id: 'Manajemen stok' }), 'Stock opname'],
   },
   {
-    id: 'cashier', name: 'Cashier', short: 'Cashier',
-    text: 'Closes the WO with the customer\'s payment.',
-    modules: ['Payments'],
+    id: 'cashier', name: L({ en: 'Cashier', id: 'Kasir' }), short: L({ en: 'Cashier', id: 'Kasir' }),
+    text: L({ en: "Closes the WO with the customer's payment.", id: 'Menutup WO setelah customer membayar.' }),
+    modules: [L({ en: 'Payments', id: 'Pembayaran' })],
   },
   {
-    id: 'tv', name: 'Waiting-room TV', short: 'TV',
-    text: 'A big-screen page for the waiting room that shows customers the live status of each vehicle.',
-    modules: ['Live status board'],
+    id: 'tv', name: tvName, short: 'TV',
+    text: L({ en: 'A big-screen page for the waiting room that shows customers the live status of each vehicle.', id: 'Halaman layar besar di ruang tunggu yang menampilkan status setiap kendaraan secara langsung.' }),
+    modules: [L({ en: 'Live status board', id: 'Papan status langsung' })],
   },
 ];
 ---
 <section class="bg-ink px-6 py-28 text-paper md:px-14 md:py-32" data-flow>
-  <span class="font-mono text-sm font-bold uppercase text-[#FFD166]">What I built</span>
-  <h2 class="mt-3.5 font-display text-[clamp(60px,8.4vw,120px)] uppercase leading-[0.88]">Follow one<br />work order<span class="text-blue">.</span></h2>
-  <p class="mt-7 max-w-[760px] text-xl leading-relaxed text-[#B9B4A8]">A car service passes through several hands. I built the frontend for each of them. Pick a role to see its part of the job.</p>
+  <span class="font-mono text-sm font-bold uppercase text-[#FFD166]">{t('detail.built')}</span>
+  <h2 class="mt-3.5 font-display text-[clamp(60px,8.4vw,120px)] uppercase leading-[0.88]">{L({ en: 'Follow one', id: 'Ikuti satu' })}<br />work order<span class="text-blue">.</span></h2>
+  <p class="mt-7 max-w-[760px] text-xl leading-relaxed text-[#B9B4A8]">{L({ en: 'A car service passes through several hands. I built the frontend for each of them. Pick a role to see its part of the job.', id: 'Satu servis mobil melewati banyak tangan, dan saya membuat frontend untuk masing-masing. Pilih peran untuk melihat bagian kerjanya.' })}</p>
 
-  <ol class="mt-12 flex flex-wrap items-center gap-2.5" aria-label="Roles in a service">
+  <ol class="mt-12 flex flex-wrap items-center gap-2.5" aria-label={L({ en: 'Roles in a service', id: 'Peran dalam satu servis' })}>
     {roles.map((r, i) => (
       <li class="flex items-center gap-2.5">
         <button type="button" data-pick={r.id} aria-pressed={i === 0 ? 'true' : 'false'}
@@ -57,7 +63,7 @@ const roles = [
         <div class="flex flex-col gap-5 lg:col-span-4" data-part>
           <span class="font-display text-[44px] uppercase leading-none text-[#FFD166]">{r.name}</span>
           <p class="text-xl leading-relaxed">{r.text}</p>
-          <ul class="flex flex-wrap gap-2" aria-label="Modules">
+          <ul class="flex flex-wrap gap-2" aria-label={L({ en: 'Modules', id: 'Modul' })}>
             {r.modules.map((m) => <li class="rounded-full border-2 border-paper px-3 py-1.5 font-mono text-xs font-bold uppercase">{m}</li>)}
           </ul>
         </div>
@@ -65,16 +71,16 @@ const roles = [
         <div class="min-h-[340px] border-[3px] border-paper bg-card p-5 text-ink lg:col-span-8" data-part aria-hidden="true">
           {r.id === 'advisor' && (
             <div class="flex flex-col gap-3">
-              <span class="font-mono text-xs font-bold uppercase text-muted">New work order</span>
-              {['Customer', 'Vehicle', 'Complaint', 'Booking date'].map((l, k) => (
-                <div class="flex items-center gap-3"><span class="w-32 font-mono text-sm font-bold">{l}</span><span class="h-10 flex-1 border-2 border-ink bg-white px-3 py-2 font-mono text-sm text-muted">{['Customer 01', 'Car · Plate XX 0000', 'Regular service', '12 Aug 2025 · 09:00'][k]}</span></div>
+              <span class="font-mono text-xs font-bold uppercase text-muted">{L({ en: 'New work order', id: 'Work order baru' })}</span>
+              {['Customer', L({ en: 'Vehicle', id: 'Kendaraan' }), L({ en: 'Complaint', id: 'Keluhan' }), L({ en: 'Booking date', id: 'Tanggal booking' })].map((l, k) => (
+                <div class="flex items-center gap-3"><span class="w-32 font-mono text-sm font-bold">{l}</span><span class="h-10 flex-1 border-2 border-ink bg-white px-3 py-2 font-mono text-sm text-muted">{['Customer 01', L({ en: 'Car · Plate XX 0000', id: 'Mobil · Plat XX 0000' }), L({ en: 'Regular service', id: 'Servis berkala' }), L({ en: '12 Aug 2025 · 09:00', id: '12 Agu 2025 · 09.00' })][k]}</span></div>
               ))}
-              <span class="mt-2 inline-flex min-h-11 w-fit items-center bg-ink px-5 font-extrabold text-paper">Create WO-0042</span>
+              <span class="mt-2 inline-flex min-h-11 w-fit items-center bg-ink px-5 font-extrabold text-paper">{L({ en: 'Create WO-0042', id: 'Buat WO-0042' })}</span>
             </div>
           )}
           {r.id === 'foreman' && (
             <div class="grid h-full grid-cols-3 gap-3">
-              {[['Waiting', ['WO-0042', 'WO-0043']], ['In progress', ['WO-0039 · Mech. A', 'WO-0040 · Mech. B', 'WO-0041 · Mech. C']], ['Check', ['WO-0038 · Mech. A']]].map(([col, cards]) => (
+              {[[L({ en: 'Waiting', id: 'Menunggu' }), ['WO-0042', 'WO-0043']], [L({ en: 'In progress', id: 'Dikerjakan' }), ['WO-0039 · Mek. A', 'WO-0040 · Mek. B', 'WO-0041 · Mek. C'].map((c) => lang === 'id' ? c : c.replace('Mek.', 'Mech.'))], [L({ en: 'Check', id: 'Dicek' }), [lang === 'id' ? 'WO-0038 · Mek. A' : 'WO-0038 · Mech. A']]].map(([col, cards]) => (
                 <div class="flex flex-col gap-2.5 border-2 border-ink bg-paper p-2.5">
                   <span class="font-mono text-xs font-bold uppercase">{col}</span>
                   {(cards as string[]).map((c) => <span class="border-2 border-ink bg-white px-2.5 py-3 font-mono text-xs font-bold">{c}</span>)}
@@ -85,41 +91,41 @@ const roles = [
           {r.id === 'mechanic' && (
             <div class="flex flex-col gap-2.5">
               <span class="font-mono text-xs font-bold uppercase text-muted">WO-0039 · checklist</span>
-              {[['Change engine oil', true], ['Replace oil filter', true], ['Check brake pads', true], ['Check tyre pressure', false], ['Test drive', false]].map(([t, done]) => (
+              {[[L({ en: 'Change engine oil', id: 'Ganti oli mesin' }), true], [L({ en: 'Replace oil filter', id: 'Ganti filter oli' }), true], [L({ en: 'Check brake pads', id: 'Cek kampas rem' }), true], [L({ en: 'Check tyre pressure', id: 'Cek tekanan ban' }), false], ['Test drive', false]].map(([t, done]) => (
                 <div class="flex items-center gap-3 border-2 border-ink bg-white px-3 py-2.5">
                   <span class:list={['grid h-6 w-6 place-items-center border-2 border-ink font-bold', { 'bg-ink text-paper': done }]}>{done ? '✓' : ''}</span>
                   <span class="font-semibold">{t}</span>
                 </div>
               ))}
-              <span class="font-mono text-xs font-bold uppercase text-muted">3 of 5 done · counted toward KPI</span>
+              <span class="font-mono text-xs font-bold uppercase text-muted">{L({ en: '3 of 5 done · counted toward KPI', id: '3 dari 5 selesai · dihitung untuk KPI' })}</span>
             </div>
           )}
           {r.id === 'partman' && (
             <div class="flex flex-col gap-2">
-              <span class="font-mono text-xs font-bold uppercase text-muted">WO-0042 · part request</span>
-              {[['Oil filter', 'In stock · 14', true], ['Engine oil 4L', 'In stock · 32', true], ['Brake pad set', 'Out of stock', false]].map(([p, s, ok]) => (
+              <span class="font-mono text-xs font-bold uppercase text-muted">WO-0042 · {L({ en: 'part request', id: 'permintaan part' })}</span>
+              {[[L({ en: 'Oil filter', id: 'Filter oli' }), L({ en: 'In stock · 14', id: 'Tersedia · 14' }), true], [L({ en: 'Engine oil 4L', id: 'Oli mesin 4L' }), L({ en: 'In stock · 32', id: 'Tersedia · 32' }), true], [L({ en: 'Brake pad set', id: 'Set kampas rem' }), L({ en: 'Out of stock', id: 'Stok habis' }), false]].map(([p, s, ok]) => (
                 <div class="flex items-center justify-between gap-3 border-2 border-ink bg-white px-3 py-3">
                   <span class="font-semibold">{p}</span>
                   <span class:list={['px-2 py-1 font-mono text-xs font-bold', ok ? 'bg-[#C8F03C]' : 'bg-[#FF8A65]']}>{s}</span>
                 </div>
               ))}
-              <span class="mt-2 inline-flex min-h-11 w-fit items-center border-2 border-ink px-4 font-extrabold">Create purchase order</span>
+              <span class="mt-2 inline-flex min-h-11 w-fit items-center border-2 border-ink px-4 font-extrabold">{L({ en: 'Create purchase order', id: 'Buat purchase order' })}</span>
             </div>
           )}
           {r.id === 'cashier' && (
             <div class="mx-auto flex max-w-[380px] flex-col gap-2 border-2 border-ink bg-white p-5 font-mono text-sm">
               <span class="text-center font-bold">INVOICE · WO-0039</span>
               <span class="border-t border-dashed border-ink"></span>
-              {[['Labour', '150.000'], ['Engine oil 4L', '320.000'], ['Oil filter', '45.000']].map(([a, b]) => <span class="flex justify-between"><span>{a}</span><span>{b}</span></span>)}
+              {[[L({ en: 'Labour', id: 'Jasa' }), '150.000'], [L({ en: 'Engine oil 4L', id: 'Oli mesin 4L' }), '320.000'], [L({ en: 'Oil filter', id: 'Filter oli' }), '45.000']].map(([a, b]) => <span class="flex justify-between"><span>{a}</span><span>{b}</span></span>)}
               <span class="border-t border-dashed border-ink"></span>
               <span class="flex justify-between font-bold"><span>TOTAL</span><span>Rp515.000</span></span>
-              <span class="mt-3 inline-flex min-h-11 items-center justify-center bg-ink font-extrabold text-paper">Mark as paid</span>
+              <span class="mt-3 inline-flex min-h-11 items-center justify-center bg-ink font-extrabold text-paper">{L({ en: 'Mark as paid', id: 'Tandai lunas' })}</span>
             </div>
           )}
           {r.id === 'tv' && (
             <div class="flex h-full flex-col gap-2 bg-ink p-4 text-paper">
-              <span class="font-display text-3xl uppercase">Service status</span>
-              {[['XX 0000 AA', 'In progress', '#FFD166'], ['XX 1111 BB', 'Quality check', '#BFD0FF'], ['XX 2222 CC', 'Ready for pick-up', '#C8F03C'], ['XX 3333 DD', 'Waiting', '#9A968C']].map(([plate, st, c]) => (
+              <span class="font-display text-3xl uppercase">{L({ en: 'Service status', id: 'Status servis' })}</span>
+              {[['XX 0000 AA', L({ en: 'In progress', id: 'Dikerjakan' }), '#FFD166'], ['XX 1111 BB', 'Quality check', '#BFD0FF'], ['XX 2222 CC', L({ en: 'Ready for pick-up', id: 'Siap diambil' }), '#C8F03C'], ['XX 3333 DD', L({ en: 'Waiting', id: 'Menunggu' }), '#9A968C']].map(([plate, st, c]) => (
                 <div class="flex items-center justify-between border-b border-[#3A3A3A] py-2.5">
                   <span class="font-mono text-lg font-bold">{plate}</span>
                   <span class="px-2.5 py-1 font-mono text-sm font-bold text-ink" style={`background:${c}`}>{st}</span>
@@ -131,7 +137,7 @@ const roles = [
       </div>
     ))}
   </div>
-  <p class="mt-4 font-mono text-xs font-bold uppercase text-[#9A968C]">Simplified redraw with made-up data · the real app is internal</p>
+  <p class="mt-4 font-mono text-xs font-bold uppercase text-[#9A968C]">{L({ en: 'Simplified redraw with made-up data · the real app is internal', id: 'Gambar ulang sederhana dengan data karangan · aplikasi aslinya internal' })}</p>
 </section>
 
 <style>

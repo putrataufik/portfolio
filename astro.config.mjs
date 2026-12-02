@@ -5,6 +5,12 @@ import { FontaineTransform } from 'fontaine';
 export default defineConfig({
   site: 'https://putrataufik.com',
   output: 'static',
+  // Dua bahasa: English di / (utama), Bahasa Indonesia di /id/.
+  i18n: {
+    defaultLocale: 'en',
+    locales: ['en', 'id'],
+    routing: { prefixDefaultLocale: false },
+  },
   vite: {
     plugins: [
       tailwindcss(),

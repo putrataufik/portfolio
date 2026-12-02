@@ -1,6 +1,12 @@
 ---
 // Chatbot SOP: perbandingan RLM dan cara konvensional, memakai data asli dari skripsi.
 // Sumber: Tugas Akhir Putra Taufik Syaharuddin, Tabel 4.6, Bab V, dan Bab VI.
+import { getLang, num, tr, useT } from '../../i18n';
+
+const lang = getLang(Astro.currentLocale);
+const t = useT(lang);
+const L = tr(lang);
+const dec = (n: number, d: number) => num(lang, n, { minimumFractionDigits: d, maximumFractionDigits: d });
 
 // Contoh nyata satu pertanyaan (Tabel 4.6)
 const example = {
@@ -10,48 +16,49 @@ const example = {
 };
 
 const rlmSteps = [
-  { n: '1', model: 'GPT-5-nano', text: 'Classifies the message: small talk or an SOP question.' },
-  { n: '2', model: 'GPT-5 · Root LM', text: 'Plans the search and filters the document inside a REPL environment.' },
-  { n: '3', model: 'GPT-5-mini · Sub-LM', text: 'Reads only the fragments that match each sub-question.' },
-  { n: '4', model: 'GPT-5 · Root LM', text: 'Combines the findings into one final answer.' },
+  { n: '1', model: 'GPT-5-nano', text: L({ en: 'Classifies the message: small talk or an SOP question.', id: 'Memilah pesan: obrolan ringan atau pertanyaan soal SOP.' }) },
+  { n: '2', model: 'GPT-5 · Root LM', text: L({ en: 'Plans the search and filters the document inside a REPL environment.', id: 'Menyusun rencana pencarian dan menyaring dokumen di dalam REPL environment.' }) },
+  { n: '3', model: 'GPT-5-mini · Sub-LM', text: L({ en: 'Reads only the fragments that match each sub-question.', id: 'Hanya membaca potongan dokumen yang cocok dengan tiap sub-pertanyaan.' }) },
+  { n: '4', model: 'GPT-5 · Root LM', text: L({ en: 'Combines the findings into one final answer.', id: 'Menggabungkan semua temuan jadi satu jawaban.' }) },
 ];
 
 // Hasil 50 pertanyaan (Bab V dan VI)
 const totals = [
-  { label: 'Input tokens', conv: 1191349, rlm: 235484, fmt: (v: number) => v.toLocaleString('en-US') },
-  { label: 'Cost (USD)', conv: 3.075, rlm: 0.702, fmt: (v: number) => '$' + v.toFixed(3) },
+  { label: L({ en: 'Input tokens', id: 'Input token' }), conv: 1191349, rlm: 235484, fmt: (v: number) => num(lang, v) },
+  { label: L({ en: 'Cost (USD)', id: 'Biaya (USD)' }), conv: 3.075, rlm: 0.702, fmt: (v: number) => '$' + dec(v, 3) },
 ];
 const stats = [
-  ['−80.23%', 'input tokens compared with the conventional method'],
-  ['−77.75%', 'operational cost, from $3.075 to $0.702'],
-  ['100%', 'accuracy on 50 questions, the same as conventional'],
-  ['p < 0.001', 'savings are statistically significant (Wilcoxon)'],
+  [`−${dec(80.23, 2)}%`, L({ en: 'input tokens compared with the conventional method', id: 'input token dibanding metode konvensional' })],
+  [`−${dec(77.75, 2)}%`, L({ en: `operational cost, from $${dec(3.075, 3)} to $${dec(0.702, 3)}`, id: `biaya operasional, dari $${dec(3.075, 3)} menjadi $${dec(0.702, 3)}` })],
+  ['100%', L({ en: 'accuracy on 50 questions, the same as conventional', id: 'akurasi pada 50 pertanyaan, sama dengan konvensional' })],
+  [`p < ${dec(0.001, 3)}`, L({ en: 'savings are statistically significant (Wilcoxon)', id: 'penghematan signifikan secara statistik (Wilcoxon)' })],
 ];
-const fmt = (n: number) => n.toLocaleString('en-US');
+const fmt = (n: number) => num(lang, n);
+const sec = (ms: number) => `${dec(ms / 1000, 1)} ${L({ en: 's', id: 'dtk' })}`;
 const pct = (a: number, b: number) => `${Math.round((a / b) * 1000) / 10}%`;
 ---
 <section class="bg-ink px-6 py-28 text-paper md:px-14 md:py-32">
-  <span class="font-mono text-sm font-bold uppercase text-sky">The interesting part · my thesis</span>
-  <h2 class="mt-3.5 font-display text-[clamp(60px,8.4vw,120px)] uppercase leading-[0.88]">Two ways to answer,<br />measured<span class="text-blue">.</span></h2>
-  <p class="mt-7 max-w-[780px] text-xl leading-relaxed text-[#B9B4A8]">The conventional way puts the whole SOP into every prompt. A Recursive Language Model (RLM) splits the question, searches the document step by step and reads only what it needs. Both ran side by side on every question, so each answer has two token logs to compare.</p>
+  <span class="font-mono text-sm font-bold uppercase text-sky">{t('detail.interesting')} · {L({ en: 'my thesis', id: 'skripsi saya' })}</span>
+  <h2 class="mt-3.5 font-display text-[clamp(60px,8.4vw,120px)] uppercase leading-[0.88]">{L({ en: 'Two ways to answer,', id: 'Dua cara menjawab,' })}<br />{L({ en: 'measured', id: 'dibandingkan' })}<span class="text-blue">.</span></h2>
+  <p class="mt-7 max-w-[780px] text-xl leading-relaxed text-[#B9B4A8]">{L({ en: 'The conventional way puts the whole SOP into every prompt. A Recursive Language Model (RLM) splits the question, searches the document step by step and reads only what it needs. Both ran side by side on every question, so each answer has two token logs to compare.', id: 'Cara konvensional memasukkan seluruh SOP ke setiap prompt. Recursive Language Model (RLM) memecah pertanyaan, mencari di dokumen secara bertahap, dan hanya membaca yang perlu. Keduanya dijalankan bersamaan di setiap pertanyaan, jadi tiap jawaban punya dua catatan token yang bisa dibandingkan.' })}</p>
 
   <!-- Contoh nyata -->
   <div class="mt-12 flex justify-end">
     <p class="max-w-[620px] rounded-[24px_24px_6px_24px] bg-blue px-5.5 py-4.5 text-[22px] font-bold text-white">{example.question}</p>
   </div>
-  <p class="mt-3 text-right font-mono text-xs font-bold uppercase text-[#9A968C]">Real question from the test · 70-page hospital SOP</p>
+  <p class="mt-3 text-right font-mono text-xs font-bold uppercase text-[#9A968C]">{L({ en: 'Real question from the test · 70-page hospital SOP', id: 'Pertanyaan asli dari pengujian · SOP rumah sakit 70 halaman' })}</p>
 
   <div class="mt-8 grid grid-cols-1 gap-7 lg:grid-cols-2">
     <div class="flex flex-col gap-4 border-[3px] border-[#3A3A3A] p-6.5">
-      <div class="flex items-baseline justify-between gap-3"><span class="font-display text-[44px] uppercase">Conventional</span><span class="font-mono text-[13px] font-bold text-[#9A968C]">1 big prompt</span></div>
-      <p class="rounded-[18px_18px_18px_6px] bg-[#1E1E1E] px-4.5 py-4 font-mono text-sm font-semibold leading-relaxed text-[#B9B4A8]">The whole 70-page SOP + the question → GPT-5 reads everything → one answer</p>
+      <div class="flex items-baseline justify-between gap-3"><span class="font-display text-[44px] uppercase">{L({ en: 'Conventional', id: 'Konvensional' })}</span><span class="font-mono text-[13px] font-bold text-[#9A968C]">{L({ en: '1 big prompt', id: '1 prompt besar' })}</span></div>
+      <p class="rounded-[18px_18px_18px_6px] bg-[#1E1E1E] px-4.5 py-4 font-mono text-sm font-semibold leading-relaxed text-[#B9B4A8]">{L({ en: 'The whole 70-page SOP + the question → GPT-5 reads everything → one answer', id: 'Seluruh SOP 70 halaman + pertanyaan → GPT-5 membaca semuanya → satu jawaban' })}</p>
       <div class="mt-auto flex flex-col gap-2 border-t border-[#3A3A3A] pt-4 font-mono text-sm font-bold">
-        <div class="flex justify-between"><span class="text-[#9A968C]">Input tokens</span><span>{fmt(example.conv.tokens)}</span></div>
-        <div class="flex justify-between"><span class="text-[#9A968C]">Response time</span><span>{(example.conv.ms / 1000).toFixed(1)} s</span></div>
+        <div class="flex justify-between"><span class="text-[#9A968C]">{totals[0].label}</span><span>{fmt(example.conv.tokens)}</span></div>
+        <div class="flex justify-between"><span class="text-[#9A968C]">{L({ en: 'Response time', id: 'Waktu respons' })}</span><span>{sec(example.conv.ms)}</span></div>
       </div>
     </div>
     <div class="flex flex-col gap-4 border-[3px] border-sky p-6.5">
-      <div class="flex items-baseline justify-between gap-3"><span class="font-display text-[44px] uppercase text-sky">RLM</span><span class="font-mono text-[13px] font-bold text-[#9A968C]">plan → read → combine</span></div>
+      <div class="flex items-baseline justify-between gap-3"><span class="font-display text-[44px] uppercase text-sky">RLM</span><span class="font-mono text-[13px] font-bold text-[#9A968C]">{L({ en: 'plan → read → combine', id: 'rencana → baca → gabung' })}</span></div>
       <ol class="flex flex-col gap-3">
         {rlmSteps.map((s) => (
           <li class="flex flex-wrap items-start gap-x-3 gap-y-2 rounded-[18px_18px_18px_6px] bg-[#1E1E1E] px-4 py-3">
@@ -62,14 +69,14 @@ const pct = (a: number, b: number) => `${Math.round((a / b) * 1000) / 10}%`;
         ))}
       </ol>
       <div class="mt-auto flex flex-col gap-2 border-t border-[#3A3A3A] pt-4 font-mono text-sm font-bold">
-        <div class="flex justify-between"><span class="text-[#9A968C]">Input tokens</span><span class="text-sky">{fmt(example.rlm.tokens)} <span class="text-[#9A968C]">(root {fmt(example.rlm.root)} + sub {fmt(example.rlm.sub)})</span></span></div>
-        <div class="flex justify-between"><span class="text-[#9A968C]">Response time</span><span class="text-sky">{(example.rlm.ms / 1000).toFixed(1)} s</span></div>
+        <div class="flex justify-between"><span class="text-[#9A968C]">{totals[0].label}</span><span class="text-sky">{fmt(example.rlm.tokens)} <span class="text-[#9A968C]">(root {fmt(example.rlm.root)} + sub {fmt(example.rlm.sub)})</span></span></div>
+        <div class="flex justify-between"><span class="text-[#9A968C]">{L({ en: 'Response time', id: 'Waktu respons' })}</span><span class="text-sky">{sec(example.rlm.ms)}</span></div>
       </div>
     </div>
   </div>
 
   <!-- Hasil keseluruhan -->
-  <h3 class="mt-24 font-display text-[clamp(40px,4.2vw,60px)] uppercase leading-none">Results on 50 questions</h3>
+  <h3 class="mt-24 font-display text-[clamp(40px,4.2vw,60px)] uppercase leading-none">{L({ en: 'Results on 50 questions', id: 'Hasil pada 50 pertanyaan' })}</h3>
   <div class="mt-8 grid grid-cols-2 gap-6 lg:grid-cols-4">
     {stats.map(([n, t]) => (
       <div class="flex flex-col gap-1.5 border-t-[3px] border-sky pt-4"><span class="font-display text-[clamp(44px,4.5vw,64px)]">{n}</span><span class="text-[#B9B4A8]">{t}</span></div>
@@ -79,9 +86,9 @@ const pct = (a: number, b: number) => `${Math.round((a / b) * 1000) / 10}%`;
   <div class="mt-14 grid grid-cols-1 gap-10 lg:grid-cols-2">
     {totals.map((t) => (
       <figure class="flex flex-col gap-4">
-        <figcaption class="font-mono text-sm font-bold uppercase text-[#9A968C]">Total {t.label.toLowerCase()} · 50 questions</figcaption>
+        <figcaption class="font-mono text-sm font-bold uppercase text-[#9A968C]">Total {t.label.toLowerCase()} · {L({ en: '50 questions', id: '50 pertanyaan' })}</figcaption>
         <div class="flex items-center gap-4">
-          <span class="w-28 flex-none font-mono text-sm font-bold">Conventional</span>
+          <span class="w-28 flex-none font-mono text-sm font-bold">{L({ en: 'Conventional', id: 'Konvensional' })}</span>
           <div class="h-10 flex-1 bg-[#1E1E1E]"><div class="h-full bg-paper" style="width:100%"></div></div>
           <span class="w-24 flex-none text-right font-mono text-sm font-bold">{t.fmt(t.conv)}</span>
         </div>
@@ -96,7 +103,9 @@ const pct = (a: number, b: number) => `${Math.round((a / b) * 1000) / 10}%`;
 
   <!-- Trade-off -->
   <div class="mt-16 flex flex-wrap items-center gap-6 border-[3px] border-[#FF8A65] p-6.5">
-    <span class="font-display text-[clamp(48px,5vw,72px)] leading-none text-[#FF8A65]">5.45×</span>
-    <p class="min-w-0 flex-[1_1_420px] text-lg leading-relaxed"><strong>The trade-off:</strong> RLM is slower, 17.3 s against 3.2 s on average, because it works in several steps. Its output tokens also grow almost tenfold, but most of them go to the cheaper GPT-5-mini, so the total cost still drops.</p>
+    <span class="font-display text-[clamp(48px,5vw,72px)] leading-none text-[#FF8A65]">{dec(5.45, 2)}×</span>
+    <p class="min-w-0 flex-[1_1_420px] text-lg leading-relaxed">{lang === 'id'
+      ? <><strong>Trade-off-nya:</strong> RLM lebih lambat, rata-rata {sec(17300)} dibanding {sec(3200)}, karena prosesnya bertahap. Output token-nya juga naik hampir sepuluh kali lipat. Tapi karena sebagian besar dikerjakan GPT-5-mini yang lebih murah, total biayanya tetap turun.</>
+      : <><strong>The trade-off:</strong> RLM is slower, {sec(17300)} against {sec(3200)} on average, because it works in several steps. Its output tokens also grow almost tenfold, but most of them go to the cheaper GPT-5-mini, so the total cost still drops.</>}</p>
   </div>
 </section>

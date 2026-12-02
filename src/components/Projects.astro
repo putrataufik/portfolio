@@ -1,11 +1,16 @@
 ---
 import { Image } from "astro:assets";
-import { projects } from "../data/projects";
+import { getProjects } from "../data/projects";
+import { getLang, url, useT } from "../i18n";
 import { findShot } from "../lib/shots";
 import ConfidentialCover from "./ConfidentialCover.astro";
 
 // Pola grid: 2 kartu besar (7 + 5 kolom), 3 kartu kecil (4 kolom), lalu 2 kartu sedang (6 kolom).
 // Tinggi gambar mengikuti posisi kartu, supaya kartu dalam satu baris sama tinggi.
+const lang = getLang(Astro.currentLocale);
+const t = useT(lang);
+const projects = getProjects(lang);
+
 const spans = [
   "lg:col-span-7",
   "lg:col-span-5",
@@ -32,10 +37,10 @@ const heights = [
     data-reveal
   >
     <h2 data-split class="font-display text-[clamp(72px,10.5vw,150px)] uppercase leading-[0.85]">
-      Projects<span class="text-blue">.</span>
+      {t("projects.title")}<span class="text-blue">.</span>
     </h2>
     <p class="mb-2.5 font-mono text-sm font-semibold text-muted">
-      {projects.length} selected projects
+      {t("projects.count", { n: projects.length })}
     </p>
   </div>
 
@@ -44,8 +49,8 @@ const heights = [
       const shot = findShot(p.slug, "cover");
       return (
         <a
-          href={`/projects/${p.slug}/`}
-          data-cursor="View"
+          href={url(lang, `/projects/${p.slug}/`)}
+          data-cursor={t("projects.cursor")}
           class={`card flex flex-col gap-4 border-[3px] border-ink bg-card p-4.5 ${spans[i % spans.length]}`}
           data-reveal
         >
@@ -56,7 +61,7 @@ const heights = [
             {shot ? (
               <Image
                 src={shot}
-                alt={`Screenshot of ${p.name}`}
+                alt={t("projects.shotAlt", { name: p.name })}
                 widths={[480, 960]}
                 sizes="(max-width: 1024px) 90vw, 50vw"
                 class="cover-img h-full w-full object-cover object-top"
@@ -87,7 +92,7 @@ const heights = [
             </span>
           </div>
           <p class="text-[17px] leading-relaxed">{p.description}</p>
-          <ul class="flex flex-wrap gap-2" aria-label="Tech stack">
+          <ul class="flex flex-wrap gap-2" aria-label={t("projects.techStack")}>
             {p.tags.map((t) => (
               <li class="rounded-full border-2 border-ink px-3 py-1.5 font-mono text-xs font-bold uppercase">
                 {t}
@@ -95,7 +100,7 @@ const heights = [
             ))}
           </ul>
           <span class="mt-auto font-mono text-sm font-bold uppercase text-blue">
-            View project <span class="arrow" aria-hidden="true">→</span>
+            {t("projects.view")} <span class="arrow" aria-hidden="true">→</span>
           </span>
         </a>
       );

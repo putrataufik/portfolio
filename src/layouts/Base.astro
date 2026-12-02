@@ -12,28 +12,36 @@ import antonUrl from '@fontsource/anton/files/anton-latin-400-normal.woff2?url';
 import archivoUrl from '@fontsource/archivo/files/archivo-latin-500-normal.woff2?url';
 import monoUrl from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff2?url';
 import { site } from '../data/site';
+import { alternates, getLang, langs, useT } from '../i18n';
 import Cursor from '../components/Cursor.astro';
 
 interface Props { title?: string; description?: string; theme?: string }
+const lang = getLang(Astro.currentLocale);
+const t = useT(lang);
 const {
-  title = `${site.name} · Software Developer`,
-  description = `${site.name}, a software developer from ${site.location} building web apps and mobile apps.`,
+  title = t('meta.title', { name: site.name }),
+  description = t('meta.description', { name: site.name, location: site.location }),
   theme = '#EDEAE2',
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// Pasangan halaman dalam bahasa lain, supaya Google tahu keduanya terjemahan satu sama lain.
+const alt = alternates(Astro.url.pathname);
 ---
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {langs.map((l) => <link rel="alternate" hreflang={l} href={new URL(alt[l], Astro.site)} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(alt.en, Astro.site)} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'id' ? 'id_ID' : 'en_US'} />
     <meta name="theme-color" content={theme} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={antonUrl} as="font" type="font/woff2" crossorigin />

@@ -2,17 +2,21 @@
 // PetGuardian: dari foto ke saran, 3 langkah
 import Phone from './Phone.astro';
 import Shot from './Shot.astro';
+import { getLang, tr, useT } from '../../i18n';
 interface Props { slug: string }
 const { slug } = Astro.props;
+const lang = getLang(Astro.currentLocale);
+const t = useT(lang);
+const L = tr(lang);
 const steps = [
-  { n: '01', title: 'Take a photo', tool: 'Camera · Cloudinary', text: 'The owner photographs the problem area. The image is uploaded and stored safely.', file: 'step-photo', shot: 'camera and upload' },
-  { n: '02', title: 'Spot the condition', tool: 'Roboflow vision model', text: 'A model trained on pet skin diseases predicts the most likely condition, such as a flea allergy.', file: 'skin-result', shot: 'detection result' },
-  { n: '03', title: 'Explain and advise', tool: 'Gemini', text: 'The condition is turned into plain-language care steps the owner can follow right away.', file: 'pet-profile', shot: 'Add Your Pet Profile' },
+  { n: '01', title: L({ en: 'Take a photo', id: 'Ambil foto' }), tool: L({ en: 'Camera · Cloudinary', id: 'Kamera · Cloudinary' }), text: L({ en: 'The owner photographs the problem area. The image is uploaded and stored safely.', id: 'Pemilik memotret kulit yang bermasalah, lalu fotonya diunggah dan disimpan.' }), file: 'step-photo', shot: L({ en: 'camera and upload', id: 'kamera dan unggah' }) },
+  { n: '02', title: L({ en: 'Spot the condition', id: 'Kenali kondisinya' }), tool: 'Roboflow vision model', text: L({ en: 'A model trained on pet skin diseases predicts the most likely condition, such as a flea allergy.', id: 'Model yang dilatih dengan data penyakit kulit hewan menebak kondisi yang paling mungkin, misalnya alergi kutu.' }), file: 'skin-result', shot: L({ en: 'detection result', id: 'hasil deteksi' }) },
+  { n: '03', title: L({ en: 'Explain and advise', id: 'Jelaskan dan beri saran' }), tool: 'Gemini', text: L({ en: 'The condition is turned into plain-language care steps the owner can follow right away.', id: 'Hasilnya diubah jadi langkah perawatan dengan bahasa sederhana yang bisa langsung dilakukan.' }), file: 'pet-profile', shot: L({ en: 'Add Your Pet Profile', id: 'Tambah profil hewan' }) },
 ];
 ---
 <section class="bg-ink px-6 py-28 text-paper md:px-14 md:py-32" data-steps>
-  <span class="font-mono text-sm font-bold uppercase text-sky">The interesting part</span>
-  <h2 class="mt-3.5 font-display text-[clamp(60px,8.4vw,120px)] uppercase leading-[0.88]">From photo<br />to advice<span class="text-blue">.</span></h2>
+  <span class="font-mono text-sm font-bold uppercase text-sky">{t('detail.interesting')}</span>
+  <h2 class="mt-3.5 font-display text-[clamp(60px,8.4vw,120px)] uppercase leading-[0.88]">{L({ en: 'From photo', id: 'Dari foto' })}<br />{L({ en: 'to advice', id: 'jadi saran' })}<span class="text-blue">.</span></h2>
   <div class="mt-14 flex flex-wrap items-center gap-14">
     <div class="flex min-w-0 flex-[999_1_480px] flex-col gap-4">
       {steps.map((s, i) => (

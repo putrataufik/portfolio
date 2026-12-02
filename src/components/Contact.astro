@@ -1,6 +1,9 @@
 ---
 import { siWhatsapp, siGithub } from 'simple-icons';
 import { site } from '../data/site';
+import { getLang, useT } from '../i18n';
+
+const t = useT(getLang(Astro.currentLocale));
 
 const year = new Date().getFullYear();
 
@@ -12,8 +15,8 @@ const btn = 'inline-flex min-h-14 items-center gap-2.5 px-7 text-[17px] font-ext
 ---
 <footer id="contact" class="flex min-h-[700px] flex-col justify-between gap-12 px-6 pb-10 pt-28 md:px-14">
   <div class="flex flex-col items-center gap-7 text-center" data-reveal>
-    <h2 data-split class="font-display text-[clamp(80px,12.5vw,180px)] uppercase leading-[0.85]">Contact<span class="text-blue">.</span></h2>
-    <p class="max-w-[560px] text-xl leading-relaxed">Open to internship opportunities as a software developer. Send me a message and I'll reply quickly.</p>
+    <h2 data-split class="font-display text-[clamp(80px,12.5vw,180px)] uppercase leading-[0.85]">{t('contact.title')}<span class="text-blue">.</span></h2>
+    <p class="max-w-[560px] text-xl leading-relaxed">{t('contact.text')}</p>
     <div class="flex flex-wrap justify-center gap-3.5">
       {waLink && (
         <a href={waLink} target="_blank" rel="noopener" data-magnetic class={`${btn} border-[3px] border-ink bg-[#25D366] text-ink hover:bg-ink hover:text-paper`}>
@@ -34,7 +37,7 @@ const btn = 'inline-flex min-h-14 items-center gap-2.5 px-7 text-[17px] font-ext
         <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor" aria-hidden="true"><path d={siGithub.path} /></svg>
         GitHub
       </a>
-      <a href={site.cv} download={site.cvFileName} data-magnetic class={`${btn} border-[3px] border-ink bg-blue text-white hover:bg-ink`}>Download CV</a>
+      <a href={site.cv} download={site.cvFileName} data-magnetic class={`${btn} border-[3px] border-ink bg-blue text-white hover:bg-ink`}>{t('contact.downloadCv')}</a>
     </div>
   </div>
   <div class="flex flex-wrap justify-between gap-3 border-t-[3px] border-ink pt-5 font-mono text-[13px] font-semibold text-muted">

@@ -2,6 +2,7 @@
 // Satu screenshot: gambar asli kalau ada, kotak placeholder kalau belum.
 import { Image } from 'astro:assets';
 import { findShot } from '../../lib/shots';
+import { getLang, useT } from '../../i18n';
 
 interface Props {
   slug: string;
@@ -13,10 +14,11 @@ interface Props {
 }
 const { slug, file, label, dark = false, zoom = true, sizes = '(max-width: 768px) 90vw, 50vw' } = Astro.props;
 const img = findShot(slug, file);
+const t = useT(getLang(Astro.currentLocale));
 ---
 {img ? (
   zoom ? (
-    <button type="button" class="block h-full w-full cursor-zoom-in" data-zoom aria-label={`Enlarge: ${label}`}>
+    <button type="button" class="block h-full w-full cursor-zoom-in" data-zoom aria-label={t('detail.enlarge', { label })}>
       <Image src={img} alt={label} widths={[400, 800, 1600]} sizes={sizes} class="h-full w-full object-cover object-top" />
     </button>
   ) : (

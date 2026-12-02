@@ -1,23 +1,34 @@
 ---
 // OpLearning: satu aplikasi, banyak lembaga + diagram Row-Level Security
+import { getLang, tr, useT } from '../../i18n';
+
+const lang = getLang(Astro.currentLocale);
+const t = useT(lang);
+const L = tr(lang);
 const tenants = [
   { host: 'cerdas.oplearning.id', name: 'Bimbel Cerdas', admin: 'Rina', color: '#2F5BFF', ink: '#FFFFFF', students: '248', classes: '12', exams: '9' },
   { host: 'lestari.oplearning.id', name: 'Lestari Course', admin: 'Bayu', color: '#C8F03C', ink: '#111111', students: '96', classes: '5', exams: '3' },
   { host: 'prima.oplearning.id', name: 'Prima Edu', admin: 'Sari', color: '#FF8A65', ink: '#111111', students: '410', classes: '21', exams: '14' },
 ];
 const rows: [string, number][] = [
-  ['Math tryout #3', 0], ['English quiz', 1], ['Physics midterm', 2],
-  ['Biology daily test', 0], ['TOEFL practice', 1], ['Chemistry tryout', 2],
+  [L({ en: 'Math tryout #3', id: 'Tryout Matematika #3' }), 0],
+  [L({ en: 'English quiz', id: 'Kuis Bahasa Inggris' }), 1],
+  [L({ en: 'Physics midterm', id: 'UTS Fisika' }), 2],
+  [L({ en: 'Biology daily test', id: 'Ulangan harian Biologi' }), 0],
+  [L({ en: 'TOEFL practice', id: 'Latihan TOEFL' }), 1],
+  [L({ en: 'Chemistry tryout', id: 'Tryout Kimia' }), 2],
 ];
+const visible = L({ en: 'visible', id: 'terlihat' });
+const blocked = L({ en: 'blocked', id: 'diblokir' });
 const t0 = tenants[0];
 ---
-<section class="px-6 py-28 md:px-14 md:py-32" data-tenants data-list={JSON.stringify(tenants)}>
-  <span class="font-mono text-sm font-bold uppercase text-blue">The interesting part</span>
-  <h2 class="mt-3.5 font-display text-[clamp(60px,8.4vw,120px)] uppercase leading-[0.88]">One app,<br />many institutions<span class="text-blue">.</span></h2>
-  <p class="mt-7 max-w-[700px] text-xl leading-relaxed">Every institution gets its own subdomain, name and colors. Pick one below and watch the same app become theirs.</p>
+<section class="px-6 py-28 md:px-14 md:py-32" data-tenants data-list={JSON.stringify(tenants)} data-visible={visible} data-blocked={blocked}>
+  <span class="font-mono text-sm font-bold uppercase text-blue">{t('detail.interesting')}</span>
+  <h2 class="mt-3.5 font-display text-[clamp(60px,8.4vw,120px)] uppercase leading-[0.88]">{L({ en: 'One app,', id: 'Satu aplikasi,' })}<br />{L({ en: 'many institutions', id: 'banyak lembaga' })}<span class="text-blue">.</span></h2>
+  <p class="mt-7 max-w-[700px] text-xl leading-relaxed">{L({ en: 'Every institution gets its own subdomain, name and colors. Pick one below and watch the same app become theirs.', id: 'Tiap lembaga punya subdomain, nama, dan warnanya sendiri. Coba pilih salah satu, lalu lihat aplikasinya berubah jadi milik mereka.' })}</p>
 
   <div class="mt-12 flex flex-wrap items-start gap-12">
-    <div class="flex flex-[1_1_260px] flex-col gap-3" role="group" aria-label="Pick an institution">
+    <div class="flex flex-[1_1_260px] flex-col gap-3" role="group" aria-label={L({ en: 'Pick an institution', id: 'Pilih lembaga' })}>
       {tenants.map((t, i) => (
         <button type="button" data-pick={i} aria-pressed={i === 0 ? 'true' : 'false'}
           class="flex min-h-16 items-center gap-3.5 border-[3px] border-ink bg-card px-4.5 text-left font-mono text-[15px] font-bold aria-pressed:bg-ink aria-pressed:text-paper">
@@ -39,16 +50,16 @@ const t0 = tenants[0];
           <span class="h-2.5 w-3/4 bg-current opacity-35"></span>
         </div>
         <div class="flex flex-1 flex-col gap-4.5 p-6">
-          <span class="text-[22px] font-extrabold">Welcome back, <span data-f="admin">{t0.admin}</span></span>
+          <span class="text-[22px] font-extrabold">{L({ en: 'Welcome back, ', id: 'Selamat datang kembali, ' })}<span data-f="admin">{t0.admin}</span></span>
           <div class="grid grid-cols-3 gap-3.5">
-            {[['Students', 'students'], ['Classes', 'classes'], ['Exams this week', 'exams']].map(([l, k]) => (
+            {[[L({ en: 'Students', id: 'Siswa' }), 'students'], [L({ en: 'Classes', id: 'Kelas' }), 'classes'], [L({ en: 'Exams this week', id: 'Ujian minggu ini' }), 'exams']].map(([l, k]) => (
               <div class="flex flex-col gap-1 border-2 border-ink p-3.5">
                 <span class="font-mono text-xs font-semibold text-muted">{l}</span>
                 <span class="font-display text-4xl" data-f={k}>{(t0 as any)[k]}</span>
               </div>
             ))}
           </div>
-          <div class="grid min-h-[120px] flex-1 place-items-center border-2 border-dashed border-[#B9B4A8] px-4 text-center font-mono text-[13px] font-semibold text-muted">Only <span data-f="name" class="contents">{t0.name}</span> data appears here</div>
+          <div class="grid min-h-[120px] flex-1 place-items-center border-2 border-dashed border-[#B9B4A8] px-4 text-center font-mono text-[13px] font-semibold text-muted">{L({ en: 'Only ', id: 'Hanya data ' })}<span data-f="name" class="contents">{t0.name}</span>{L({ en: ' data appears here', id: ' yang tampil di sini' })}</div>
         </div>
       </div>
     </div>
@@ -56,9 +67,9 @@ const t0 = tenants[0];
 
   <div class="mt-28 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
     <div class="flex flex-col gap-4 lg:col-span-4">
-      <span class="font-mono text-sm font-bold uppercase text-muted">How the data stays apart</span>
-      <p class="text-3xl font-extrabold leading-tight tracking-tight">PostgreSQL Row-Level Security filters every query by institution.</p>
-      <p class="text-[17px] leading-relaxed">Even if a bug in the app forgets a filter, the database itself refuses to return another institution's rows.</p>
+      <span class="font-mono text-sm font-bold uppercase text-muted">{L({ en: 'How the data stays apart', id: 'Cara data tetap terpisah' })}</span>
+      <p class="text-3xl font-extrabold leading-tight tracking-tight">{L({ en: 'PostgreSQL Row-Level Security filters every query by institution.', id: 'Row-Level Security di PostgreSQL menyaring setiap query sesuai lembaganya.' })}</p>
+      <p class="text-[17px] leading-relaxed">{L({ en: "Even if a bug in the app forgets a filter, the database itself refuses to return another institution's rows.", id: 'Kalaupun ada bug yang lupa memasang filter, database tetap tidak akan mengembalikan data lembaga lain.' })}</p>
     </div>
     <div class="flex items-center gap-5 lg:col-span-7 lg:col-start-6">
       <div class="hidden flex-col gap-3 sm:flex">
@@ -73,7 +84,7 @@ const t0 = tenants[0];
           <div data-row={t} class="flex items-center gap-3 border-b border-[#D9D5CB] px-3.5 py-2.5 transition-opacity duration-300" style={`opacity:${t === 0 ? 1 : 0.25}`}>
             <span class="h-3 w-3 flex-none border-2 border-ink" style={`background:${tenants[t].color}`}></span>
             <span class="flex-1 font-mono text-[13px] font-semibold">{text}</span>
-            <span data-tag class={`font-mono text-xs font-bold ${t === 0 ? 'text-blue' : 'text-[#9A968C]'}`}>{t === 0 ? 'visible' : 'blocked'}</span>
+            <span data-tag class={`font-mono text-xs font-bold ${t === 0 ? 'text-blue' : 'text-[#9A968C]'}`}>{t === 0 ? visible : blocked}</span>
           </div>
         ))}
       </div>
@@ -98,7 +109,7 @@ const t0 = tenants[0];
           const on = Number(r.dataset.row) === i;
           r.style.opacity = on ? '1' : '0.25';
           const tag = r.querySelector<HTMLElement>('[data-tag]')!;
-          tag.textContent = on ? 'visible' : 'blocked';
+          tag.textContent = (on ? root.dataset.visible : root.dataset.blocked) ?? '';
           tag.classList.toggle('text-blue', on);
           tag.classList.toggle('text-[#9A968C]', !on);
         });

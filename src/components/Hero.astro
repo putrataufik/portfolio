@@ -1,6 +1,9 @@
 ---
 import { Image } from 'astro:assets';
 import { site } from '../data/site';
+import { getLang, useT } from '../i18n';
+
+const t = useT(getLang(Astro.currentLocale));
 
 // Foto otomatis dipakai kalau ada file src/assets/photo.(jpg|jpeg|png|webp)
 const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/photo.{jpg,jpeg,png,webp}', { eager: true });
@@ -9,15 +12,15 @@ const [first, second, ...rest] = site.name.split(' ');
 ---
 <section id="top" class="relative flex flex-wrap items-center gap-14 px-6 pb-20 pt-6 md:min-h-[780px] md:px-14 md:pt-10">
   <div class="min-w-0 flex-[999_1_560px]" data-reveal>
-    <p class="font-mono text-sm font-semibold text-muted">// based in {site.location}</p>
+    <p class="font-mono text-sm font-semibold text-muted">{t('hero.based', { location: site.location })}</p>
     <h1 class="mt-6 font-display text-[clamp(64px,10.5vw,150px)] leading-[1] md:leading-[0.88]">
       {first}<br />{second}<br /><span class="text-blue">{rest.join(' ')}</span>
     </h1>
-    <p class="mt-8 text-[clamp(24px,2.6vw,34px)] font-extrabold leading-tight tracking-tight">{site.role}</p>
+    <p class="mt-8 text-[clamp(24px,2.6vw,34px)] font-extrabold leading-tight tracking-tight">{t('hero.role')}</p>
     <p class="mt-2 font-mono text-base font-semibold text-muted md:text-lg">{site.focus}</p>
     <div class="mt-8 flex flex-wrap gap-3.5">
-      <a href="#projects" data-magnetic class="inline-flex min-h-14 items-center gap-2 border-[3px] border-ink bg-blue px-7 text-[17px] font-extrabold text-white transition-transform hover:-translate-y-0.5 hover:bg-ink">View projects <span aria-hidden="true">↓</span></a>
-      <a href={site.cv} download={site.cvFileName} data-magnetic class="inline-flex min-h-14 items-center gap-2 border-[3px] border-ink px-7 text-[17px] font-extrabold transition-transform hover:-translate-y-0.5 hover:bg-ink hover:text-paper">Download CV <span aria-hidden="true">↗</span></a>
+      <a href="#projects" data-magnetic class="inline-flex min-h-14 items-center gap-2 border-[3px] border-ink bg-blue px-7 text-[17px] font-extrabold text-white transition-transform hover:-translate-y-0.5 hover:bg-ink">{t('hero.viewProjects')} <span aria-hidden="true">↓</span></a>
+      <a href={site.cv} download={site.cvFileName} data-magnetic class="inline-flex min-h-14 items-center gap-2 border-[3px] border-ink px-7 text-[17px] font-extrabold transition-transform hover:-translate-y-0.5 hover:bg-ink hover:text-paper">{t('hero.downloadCv')} <span aria-hidden="true">↗</span></a>
     </div>
   </div>
 
@@ -26,12 +29,12 @@ const [first, second, ...rest] = site.name.split(' ');
       <div aria-hidden="true" class="absolute inset-0 translate-x-[22px] translate-y-[22px] border-[3px] border-ink bg-blue"></div>
       <div class="relative grid h-full w-full place-items-center overflow-hidden border-[3px] border-ink bg-card">
         {photo ? (
-          <Image src={photo} alt={`Photo of ${site.name}`} widths={[420, 840]} sizes="(max-width: 768px) 90vw, 420px" class="h-full w-full object-cover" loading="eager" />
+          <Image src={photo} alt={t('hero.photoAlt', { name: site.name })} widths={[420, 840]} sizes="(max-width: 768px) 90vw, 420px" class="h-full w-full object-cover" loading="eager" />
         ) : (
-          <span class="font-mono text-sm font-semibold text-muted">[Your photo]</span>
+          <span class="font-mono text-sm font-semibold text-muted">{t('hero.photoPlaceholder')}</span>
         )}
       </div>
-      <span class="absolute -left-4 bottom-10 -rotate-6 bg-ink px-4 py-2.5 font-mono text-sm font-bold text-paper md:-left-8">hi, that's me 👋</span>
+      <span class="absolute -left-4 bottom-10 -rotate-6 bg-ink px-4 py-2.5 font-mono text-sm font-bold text-paper md:-left-8">{t('hero.thatsMe')}</span>
     </div>
   </div>
 </section>

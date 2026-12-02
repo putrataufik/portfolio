@@ -1,6 +1,9 @@
 ---
 import * as icons from 'simple-icons';
 import { skills, type SkillCategory } from '../data/site';
+import { getLang, useT } from '../i18n';
+
+const t = useT(getLang(Astro.currentLocale));
 
 // Warna per kategori. Ubah di sini untuk mengganti warna pil.
 const categories: Record<SkillCategory, { label: string; bg: string; fg: string }> = {
@@ -15,18 +18,18 @@ const iconPath = (key?: string) => (key ? (icons as Record<string, { path: strin
 ---
 <section id="skills" class="bg-ink px-6 pb-14 pt-28 text-paper md:px-14">
   <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
-    <h2 data-split class="font-display text-[clamp(72px,10.5vw,150px)] uppercase leading-[0.85]">Skills<span class="text-blue">.</span></h2>
+    <h2 data-split class="font-display text-[clamp(72px,10.5vw,150px)] uppercase leading-[0.85]">{t('skills.title')}<span class="text-blue">.</span></h2>
     <div class="mb-2.5 flex flex-col items-start gap-3 md:items-end">
-      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Highlight a category">
+      <div class="flex flex-wrap items-center gap-2" role="group" aria-label={t('skills.highlight')}>
         {Object.entries(categories).map(([key, c]) => (
           <button type="button" data-cat={key} aria-pressed="false"
             class="cat-btn inline-flex min-h-9 items-center gap-2 rounded-full border-2 border-paper/30 px-3 font-mono text-xs font-bold uppercase transition-colors hover:border-paper aria-pressed:border-paper aria-pressed:bg-paper aria-pressed:text-ink">
             <span class="h-3 w-3 rounded-full" style={`background:${c.bg}`}></span>{c.label}
           </button>
         ))}
-        <button type="button" id="skill-view" aria-pressed="false"
+        <button type="button" id="skill-view" aria-pressed="false" data-list-label={t('skills.listView')} data-play-label={t('skills.playView')}
           class="inline-flex min-h-9 items-center gap-2 border-2 border-paper px-3 font-mono text-xs font-bold uppercase transition-colors hover:bg-paper hover:text-ink aria-pressed:bg-blue aria-pressed:text-white aria-pressed:border-blue">
-          <span aria-hidden="true">☰</span><span data-label>List view</span>
+          <span aria-hidden="true">☰</span><span data-label>{t('skills.listView')}</span>
         </button>
       </div>
     </div>
@@ -34,7 +37,7 @@ const iconPath = (key?: string) => (key ? (icons as Record<string, { path: strin
 
   <div id="skill-arena" class="relative mt-10 h-[720px] overflow-hidden border-[3px] border-paper bg-[#1A1A1A] md:h-[520px]">
     <!-- Tanpa JavaScript (atau mode kurangi gerakan), pil tampil rapi sebagai daftar biasa -->
-    <ul id="skill-list" aria-label="Skills" class="relative flex flex-wrap content-start gap-3 p-5">
+    <ul id="skill-list" aria-label={t('skills.list')} class="relative flex flex-wrap content-start gap-3 p-5">
       {skills.map((s) => {
         const c = categories[s.category];
         const path = iconPath(s.icon);
@@ -106,7 +109,7 @@ const iconPath = (key?: string) => (key ? (icons as Record<string, { path: strin
     toggle?.addEventListener('click', () => {
       const list = toggle.getAttribute('aria-pressed') !== 'true';
       toggle.setAttribute('aria-pressed', String(list));
-      toggle.querySelector('[data-label]')!.textContent = list ? 'Play view' : 'List view';
+      toggle.querySelector('[data-label]')!.textContent = (list ? toggle.dataset.playLabel : toggle.dataset.listLabel) ?? '';
       arena?.classList.toggle('hidden', list);
       table?.classList.toggle('hidden', !list);
     });
