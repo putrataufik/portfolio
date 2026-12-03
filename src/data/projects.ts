@@ -61,11 +61,8 @@ const allProjects: Localized<Project>[] = [
     slug: "oplearning",
     name: "OpLearning",
     nameAccent: "",
-    label: "Own product",
-    description: {
-      en: "An LMS built for tutoring centers and course providers to manage classes, exams, and learning activities in one place.",
-      id: " LMS untuk lembaga kursus dan bimbingan belajar dalam mengelola kelas, materi pembelajaran, dan ujian online.",
-    },
+    label: "Independent Product",
+    description: { en: "A multi-tenant LMS for tutoring centers and course providers.", id: "LMS multi-tenant untuk lembaga kursus dan bimbingan belajar." },
     tags: ["NestJS", "Next.js", "PostgreSQL"],
     size: "large",
     color: "#2F5BFF",
@@ -73,18 +70,15 @@ const allProjects: Localized<Project>[] = [
     heroText: "#FFFFFF",
     accent: "#111111",
     badges: [
-      "Own product",
+      "Independent Product",
       { en: "In development", id: "Dalam pengembangan" },
       "Desktop · Mobile",
     ],
-    summary: {
-      en: "OpLearning brings class management and online exams together in one platform. Each institution gets its own workspace, with separate access for admins, teachers, and students.",
-      id: "OpLearning menggabungkan pengelolaan kelas, ujian, dan siswa dalam satu platform. Setiap lembaga memiliki ruang kerja sendiri dengan akses terpisah untuk admin, guru, dan siswa.",
-    },
+    summary: { en: "OpLearning brings classes, learning materials, online exams and student scores into one SaaS platform. Each institution has its own workspace for admins, teachers and students.", id: "OpLearning menyatukan kelas, materi pembelajaran, ujian online, dan nilai siswa dalam satu platform SaaS. Setiap lembaga memiliki ruang kerja sendiri untuk admin, guru, dan siswa." },
     meta: [
       {
         label: { en: "Role", id: "Peran" },
-        value: "Software Engineer, UI/UX Design",
+        value: "Software Engineer & UI/UX Designer",
       },
       {
         label: "Backend",
@@ -94,7 +88,7 @@ const allProjects: Localized<Project>[] = [
       {
         label: "Infrastructure",
         value:
-          "Ubuntu VPS Server, Docker, Cloudflare, Github Action, Uptime, Sentry, Caddy",
+          "Ubuntu VPS, Docker, Cloudflare, GitHub Actions, Uptime, Sentry, Caddy",
       },
     ],
     links: [], // contoh: [{ label: 'Visit site ↗', href: 'https://...' }, { label: 'GitHub', href: 'https://github.com/...' }]
@@ -108,10 +102,7 @@ const allProjects: Localized<Project>[] = [
       en: "Many tutoring centers still rely on paper-based exams or use separate tools to manage classes, questions, and student scores.",
       id: "Banyak lembaga kursus masih menggunakan ujian berbasis kertas atau aplikasi yang berbeda untuk mengelola kelas, soal, dan nilai siswa.",
     },
-    solution: {
-      en: " I built one platform where admins manage classes, teachers prepare exams and students access their learning activities from a phone or computer.",
-      id: "Saya mengembangkan satu platform tempat admin mengelola kelas, guru menyiapkan ujian, dan siswa mengakses kegiatan belajar melalui HP atau komputer.",
-    },
+    solution: { en: "I developed a multi-tenant application with separate institution workspaces and interfaces for each user role.", id: "Saya mengembangkan aplikasi multi-tenant dengan ruang kerja terpisah untuk setiap lembaga dan tampilan sesuai role pengguna." },
     groups: [
       {
         name: "Admin",
@@ -282,10 +273,7 @@ const allProjects: Localized<Project>[] = [
     name: "Chatbot SOP",
     nameAccent: "SOP",
     label: { en: "Thesis", id: "Skripsi" },
-    description: {
-      en: "A web chatbot that answers questions from SOP documents using a Recursive Language Model, reducing input tokens by 80% while maintaining the same accuracy.",
-      id: "Chatbot web untuk menjawab pertanyaan berdasarkan dokumen SOP menggunakan Recursive Language Model. Metode ini mengurangi input token sebesar 80% dengan tingkat akurasi yang sama.",
-    },
+    description: { en: "A web chatbot that uses a Recursive Language Model to answer questions from SOP documents.", id: "Chatbot web yang menggunakan Recursive Language Model untuk menjawab pertanyaan berdasarkan dokumen SOP." },
     tags: ["NestJS", "Angular", "OpenAI"],
     size: "large",
     color: "#111111",
@@ -293,18 +281,15 @@ const allProjects: Localized<Project>[] = [
     heroText: "#EDEAE2",
     accent: "#BFD0FF",
     badges: [{ en: "Thesis", id: "Skripsi" }, "Desktop"],
-    summary: {
-      en: "This thesis project explores how a Recursive Language Model can help users find information in SOP documents while reducing token usage and processing costs.",
-      id: "Proyek skripsi ini menerapkan Recursive Language Model untuk membantu pengguna menemukan informasi dalam dokumen SOP sekaligus mengurangi penggunaan token dan biaya pemrosesan.",
-    },
+    summary: { en: "This thesis project compares recursive document exploration with a conventional LLM approach, recording token usage and processing costs.", id: "Proyek skripsi ini membandingkan penelusuran dokumen secara rekursif dengan pendekatan LLM konvensional, dengan mencatat penggunaan token dan biaya pemrosesan." },
     meta: [
       {
         label: { en: "Role", id: "Peran" },
-        value: "Software developer, Prompt engineering",
+        value: "Software Developer · Prompt Engineering",
       },
       { label: "Backend", value: "NestJS, TypeORM, MySQL, JWT" },
       { label: "Frontend", value: "Angular" },
-      { label: "AI", value: "OpenAI GPT-5, GPT-5-mini, GPT-5-nano" },
+      { label: "AI", value: "OpenAI GPT models" },
     ],
     links: [
       {
@@ -318,14 +303,8 @@ const allProjects: Localized<Project>[] = [
     ],
     devices: ["desktop"],
     showcase: { desktop: "chat", url: "localhost:4200/chat" },
-    problem: {
-      en: '"SOP documents can be long and difficult to navigate. Finding a specific procedure often takes time, especially when the information is spread across multiple sections."',
-      id: '"Dokumen SOP sering kali panjang dan sulit ditelusuri. Pengguna membutuhkan waktu untuk menemukan prosedur tertentu, terutama jika informasinya tersebar di beberapa bagian."',
-    },
-    solution: {
-      en: "Users can ask questions in natural language. The chatbot searches the relevant parts of the SOP and uses them to prepare an answer.",
-      id: "Pengguna cukup mengajukan pertanyaan dengan bahasa sehari-hari. Chatbot akan mencari bagian SOP yang relevan dan menggunakannya untuk menyusun jawaban.",
-    },
+    problem: { en: "Long SOP documents can be difficult to navigate. Sending the entire document to a language model can also increase input token usage.", id: "Dokumen SOP yang panjang sulit ditelusuri. Memasukkan seluruh dokumen ke language model juga dapat meningkatkan penggunaan input token." },
+    solution: { en: "The RLM explores structured SOP text through a REPL environment and uses sub-queries to gather relevant information before composing an answer.", id: "RLM menelusuri teks SOP terstruktur melalui REPL environment dan menggunakan sub-query untuk mengumpulkan informasi yang relevan sebelum menyusun jawaban." },
     chatStyle: true,
     screens: [
       { device: "desktop", file: "dashboard", caption: "Dashboard" },
@@ -395,7 +374,7 @@ const allProjects: Localized<Project>[] = [
       en: "A pet care app that checks possible skin conditions from photos and provides AI-generated care suggestions.",
       id: "Aplikasi perawatan hewan yang membantu mengenali kemungkinan masalah kulit melalui foto dan memberikan saran perawatan dari AI.",
     },
-    tags: ["Express", "Gemini", "React"],
+    tags: ["Express.js", "Gemini", "React"],
     size: "small",
     color: "#BFD0FF",
     numberColor: "#111111",
@@ -404,18 +383,15 @@ const allProjects: Localized<Project>[] = [
     badges: [
       { en: "4th semester", id: "Semester 4" },
       { en: "Team project", id: "Proyek tim" },
-      "PWA APP",
+      "PWA",
     ],
-    summary: {
-      en: "A mobile-friendly app that lets pet owners check skin conditions, view the results and get suggestions for initial care.",
-      id: "Aplikasi yang memudahkan pemilik hewan memeriksa kondisi kulit peliharaan, melihat hasil pemeriksaan, dan mendapatkan saran perawatan awal.",
-    },
+    summary: { en: "A mobile-friendly PWA for pet owners, combining photo-based skin checks, pet profiles and care information.", id: "PWA untuk pemilik hewan yang menggabungkan pemeriksaan kulit melalui foto, profil hewan, dan informasi perawatan." },
     meta: [
       {
         label: { en: "Role", id: "Peran" },
-        value: { en: "Backend and Frontend", id: "Backend dan Frontend" },
+        value: "Full Stack Developer",
       },
-      { label: "Backend", value: "Express, Firestore, Cloudinary" },
+      { label: "Backend", value: "Express.js, Firestore, Cloudinary" },
       {
         label: { en: "App and AI", id: "Aplikasi dan AI" },
         value: "React PWA, Roboflow, Gemini",
@@ -437,10 +413,7 @@ const allProjects: Localized<Project>[] = [
       en: "Pet owners may not know what is causing a skin problem or what steps to take when they first notice it.",
       id: "Pemilik hewan terkadang tidak tahu penyebab masalah kulit pada peliharaannya atau langkah awal yang perlu dilakukan.",
     },
-    solution: {
-      en: "Users can take a photo of the affected area to get a possible condition and basic care suggestions. The result can help them decide whether to visit a veterinarian.",
-      id: "Pengguna dapat mengambil foto bagian kulit yang bermasalah untuk mendapatkan kemungkinan kondisi dan saran perawatan dasar. Hasilnya dapat menjadi pertimbangan sebelum membawa hewan ke dokter hewan.",
-    },
+    solution: { en: "The app uses Roboflow to identify possible skin conditions and Gemini to provide pet care information. AI results do not replace a veterinary diagnosis.", id: "Aplikasi menggunakan Roboflow untuk mengenali kemungkinan masalah kulit dan Gemini untuk memberikan informasi perawatan hewan. Hasil AI bukan pengganti diagnosis dokter hewan." },
     screens: [
       {
         device: "mobile",
@@ -475,15 +448,15 @@ const allProjects: Localized<Project>[] = [
       {
         title: { en: "Two AI models", id: "Dua model AI" },
         text: {
-          en: "A vision model spots the condition, a language model explains it.",
-          id: "Vision model mengenali kondisinya, lalu language model menjelaskannya.",
+          en: "Roboflow checks skin images, while Gemini generates pet care information.",
+          id: "Roboflow memeriksa foto kulit, sedangkan Gemini menghasilkan informasi perawatan hewan.",
         },
       },
       {
-        title: "AI fallback",
+        title: "AI API Integration",
         text: {
-          en: "When the main model is busy, the app switches to a lighter one instead of failing.",
-          id: "Kalau model utama sedang sibuk, aplikasi pindah ke model yang lebih ringan supaya tidak error.",
+          en: "The backend exposes separate AI endpoints for skin checks and pet care information.",
+          id: "Backend menyediakan endpoint AI terpisah untuk pemeriksaan kulit dan informasi perawatan.",
         },
       },
       {
@@ -500,25 +473,19 @@ const allProjects: Localized<Project>[] = [
     name: "Catat Uangku",
     nameAccent: "Uangku",
     label: { en: "5th semester", id: "Semester 5" },
-    description: {
-      en: "A mobile expense tracker that records transactions from receipt photos or voice input.",
-      id: "Aplikasi pencatat pengeluaran yang bisa mengisi transaksi dari foto struk atau input suara.",
-    },
-    tags: ["Express", "MongoDB", "Flutter"],
+    description: { en: "A mobile expense tracker with receipt scanning and voice input.", id: "Aplikasi pencatat pengeluaran dengan fitur scan struk dan input suara." },
+    tags: ["Express.js", "MongoDB", "Flutter"],
     size: "small",
     color: "#F7F5EF",
     numberColor: "#111111",
     heroText: "#111111",
     accent: "#2F5BFF",
     badges: [{ en: "5th semester", id: "Semester 5" }, "Mobile"],
-    summary: {
-      en: "An expense tracker that uses AI to read receipt photos and turn voice input into transaction records.",
-      id: "Aplikasi pencatat pengeluaran yang menggunakan AI untuk membaca foto struk dan mengubah input suara menjadi catatan transaksi.",
-    },
+    summary: { en: "Catat Uangku combines AI-assisted transaction entry with wallet management and budgeting.", id: "Catat Uangku menggabungkan pencatatan transaksi berbantuan AI dengan pengelolaan dompet dan anggaran." },
     meta: [
       { label: { en: "Role", id: "Peran" }, value: "Software Developer" },
       { label: "Frontend", value: "Flutter" },
-      { label: "Backend", value: "Express, MongoDB, Docker" },
+      { label: "Backend", value: "Express.js, MongoDB, Docker" },
       { label: "AI", value: "Gemini" },
     ],
     links: [
@@ -533,10 +500,7 @@ const allProjects: Localized<Project>[] = [
       en: "Recording expenses one by one can be time-consuming. It is easy to forget small transactions or stop tracking altogether.",
       id: "Mencatat pengeluaran satu per satu cukup memakan waktu. Transaksi kecil sering terlupakan, bahkan kebiasaan mencatat bisa berhenti di tengah jalan.",
     },
-    solution: {
-      en: "Users can scan a receipt or describe a purchase by voice. The app processes the input and creates a transaction record.",
-      id: "Pengguna bisa memindai struk atau menyebutkan transaksi melalui suara. Aplikasi akan memproses input tersebut menjadi catatan pengeluaran.",
-    },
+    solution: { en: "The backend converts receipt photos and transcribed voice input into structured transaction data, then validates the transaction category.", id: "Backend mengubah foto struk dan teks hasil transkripsi suara menjadi data transaksi terstruktur, lalu memvalidasi kategori transaksi." },
     screens: [
       {
         device: "mobile",
@@ -560,22 +524,22 @@ const allProjects: Localized<Project>[] = [
       {
         title: { en: "Receipt reading", id: "Membaca struk" },
         text: {
-          en: "Gemini reads the photo and returns structured data, not free text.",
-          id: "Gemini membaca foto struk dan mengembalikan data terstruktur, bukan teks bebas.",
+          en: "Gemini extracts receipt details as JSON; the backend parses the response and validates its category.",
+          id: "Gemini mengekstrak detail struk dalam format JSON; backend melakukan parsing respons dan validasi kategori.",
         },
       },
       {
         title: "Voice input",
         text: {
-          en: "A spoken sentence becomes an amount, a category and a note.",
-          id: "Satu kalimat yang diucapkan langsung jadi nominal, kategori, dan catatan.",
+          en: "The backend converts transcribed text into structured transaction fields.",
+          id: "Backend mengubah teks hasil transkripsi menjadi data transaksi terstruktur.",
         },
       },
       {
         title: "Budgets",
         text: {
-          en: "Set a limit per category and see how much is left this month.",
-          id: "Atur batas pengeluaran per kategori, lalu lihat sisanya bulan ini.",
+          en: "Budget usage is calculated from transactions matching the selected wallets, categories and date range.",
+          id: "Penggunaan anggaran dihitung dari transaksi sesuai dompet, kategori, dan rentang tanggal.",
         },
       },
       {
@@ -592,10 +556,7 @@ const allProjects: Localized<Project>[] = [
     name: "UCM Portal",
     nameAccent: "Portal",
     label: { en: "2nd semester", id: "Semester 2" },
-    description: {
-      en: "A campus activity portal where student organizations can share events and students can discover activities happening around campus.",
-      id: "Portal kegiatan kampus yang memungkinkan organisasi mahasiswa membagikan acara dan mahasiswa menemukan berbagai kegiatan di lingkungan kampus.",
-    },
+    description: { en: "A campus portal for submitting, reviewing and publishing student activities.", id: "Portal kampus untuk pengajuan, pemeriksaan, dan publikasi kegiatan mahasiswa." },
     tags: ["Spring Boot", "MySQL", "Swagger"],
     size: "small",
     color: "#111111",
@@ -612,10 +573,10 @@ const allProjects: Localized<Project>[] = [
       id: "Aplikasi web untuk mengelola kegiatan kampus. Organisasi dapat mengajukan acara, admin memeriksa pengajuan, dan mahasiswa melihat kegiatan yang telah disetujui.",
     },
     meta: [
-      { label: { en: "Role", id: "Peran" }, value: "Backend developer" },
+      { label: { en: "Role", id: "Peran" }, value: "Full Stack Developer" },
       { label: "Backend", value: "Java, Spring Boot, MySQL" },
       {
-        label: { en: "Frontend (team)", id: "Frontend (tim)" },
+        label: "Frontend",
         value: "HTML, CSS, jQuery",
       },
     ],
@@ -631,10 +592,7 @@ const allProjects: Localized<Project>[] = [
       en: "Information about campus activities was scattered across different channels. Students had no central place to find events, while admins needed a way to review and manage submissions.",
       id: "Informasi kegiatan kampus tersebar di berbagai tempat. Mahasiswa tidak memiliki satu tempat untuk mencari acara, sementara admin membutuhkan cara untuk memeriksa dan mengelola pengajuan kegiatan.",
     },
-    solution: {
-      en: "I developed a web application with an admin review process and a public activity page. Organizations can submit their events, admins can manage approvals, and students can browse the published activities.",
-      id: "Saya mengembangkan aplikasi web dengan proses pemeriksaan oleh admin dan halaman kegiatan yang dapat diakses mahasiswa. Organisasi bisa mengajukan acara, admin mengelola persetujuan, dan mahasiswa melihat kegiatan yang telah dipublikasikan.",
-    },
+    solution: { en: "We developed a campus portal with an activity submission and approval workflow. Students can browse and search approved activities.", id: "Kami mengembangkan portal kampus dengan alur pengajuan dan persetujuan kegiatan. Mahasiswa dapat melihat dan mencari kegiatan yang telah disetujui." },
     screens: [
       {
         device: "desktop",
@@ -692,8 +650,8 @@ const allProjects: Localized<Project>[] = [
       {
         title: "Swagger docs",
         text: {
-          en: "Every endpoint can be read and tried in the browser.",
-          id: "Semua endpoint bisa dibaca dan dicoba langsung dari browser.",
+          en: "Swagger provides an interface for exploring the documented API endpoints.",
+          id: "Swagger menyediakan antarmuka untuk melihat endpoint API yang terdokumentasi.",
         },
       },
     ],
@@ -737,10 +695,7 @@ const allProjects: Localized<Project>[] = [
       en: "Directors needed a simpler way to monitor sales and after-sales performance without checking data from different sources.",
       id: "Direktur membutuhkan cara yang lebih praktis untuk memantau performa sales dan after-sales tanpa harus membuka data dari berbagai sumber.",
     },
-    solution: {
-      en: "I built a dashboard with shared filters for date, company and branch, so the charts and figures update based on the selected data.",
-      id: "Saya membuat dashboard dengan filter tanggal, perusahaan, dan cabang. Grafik serta angka di dalamnya akan menyesuaikan dengan data yang dipilih.",
-    },
+    solution: { en: "I developed a frontend dashboard with shared date, company and branch filters, presenting sales and after-sales figures and comparisons in one interface.", id: "Saya mengembangkan frontend dashboard dengan filter tanggal, perusahaan, dan cabang yang menampilkan angka serta perbandingan sales dan after-sales dalam satu tampilan." },
     confidential: true,
     screens: [],
     feature: "dashboard",
@@ -748,8 +703,8 @@ const allProjects: Localized<Project>[] = [
       {
         title: "Role-based access",
         text: {
-          en: "Only the director role can open the dashboards. Other roles never reach the data.",
-          id: "Hanya role direktur yang bisa membuka dashboard. Role lain tidak akan sampai ke datanya.",
+          en: "The dashboard interface is intended for users with the director role.",
+          id: "Antarmuka dashboard ditujukan untuk pengguna dengan role direktur.",
         },
       },
       {
@@ -797,7 +752,7 @@ const allProjects: Localized<Project>[] = [
     ],
     summary: {
       en: "A workshop management app for PT Sinar Galesong Pratama. Each team has its own module, including service advisors, foremen, mechanics, parts staff and cashiers.",
-      id: " Aplikasi manajemen bengkel untuk PT Sinar Galesong Pratama. Setiap bagian memiliki modul masing-masing, mulai dari service advisor, foreman, mekanik, partman, hingga kasir.",
+      id: "Aplikasi manajemen bengkel untuk PT Sinar Galesong Pratama. Setiap bagian memiliki modul masing-masing, mulai dari service advisor, foreman, mekanik, partman, hingga kasir.",
     },
     meta: [
       { label: { en: "Role", id: "Peran" }, value: "Frontend Developer" },
@@ -811,10 +766,7 @@ const allProjects: Localized<Project>[] = [
       en: "A single vehicle service involves several teams. They all need access to the same work order and up-to-date service information.",
       id: "Satu proses servis melibatkan beberapa bagian. Semuanya perlu mengakses work order dan informasi servis yang sama.",
     },
-    solution: {
-      en: "I built a system that connects the different stages of vehicle service. Each team can update its progress, making it easier to track a vehicle from the moment it arrives until the service is completed.",
-      id: "Saya membangun sistem yang menghubungkan setiap tahapan servis kendaraan. Setiap bagian dapat memperbarui progres pekerjaan, sehingga proses servis lebih mudah dipantau sejak kendaraan masuk hingga selesai dikerjakan.",
-    },
+    solution: { en: "I developed the frontend of a workshop application that connects work order management, service progress, spare parts operations and payment workflows.", id: "Saya mengembangkan frontend aplikasi bengkel yang menghubungkan pengelolaan work order, progres servis, operasional spare part, dan alur pembayaran." },
     confidential: true,
     screens: [],
     feature: "workshop",
