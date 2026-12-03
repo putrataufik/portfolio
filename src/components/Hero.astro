@@ -3,7 +3,8 @@ import { Image } from 'astro:assets';
 import { site } from '../data/site';
 import { getLang, useT } from '../i18n';
 
-const t = useT(getLang(Astro.currentLocale));
+const lang = getLang(Astro.currentLocale);
+const t = useT(lang);
 
 // Foto otomatis dipakai kalau ada file src/assets/photo.(jpg|jpeg|png|webp)
 const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/photo.{jpg,jpeg,png,webp}', { eager: true });
@@ -17,7 +18,7 @@ const [first, second, ...rest] = site.name.split(' ');
       {first}<br />{second}<br /><span class="text-blue">{rest.join(' ')}</span>
     </h1>
     <p class="mt-8 text-[clamp(24px,2.6vw,34px)] font-extrabold leading-tight tracking-tight">{t('hero.role')}</p>
-    <p class="mt-2 font-mono text-base font-semibold text-muted md:text-lg">{site.focus}</p>
+    <p class="mt-2 font-mono text-base font-semibold text-muted md:text-lg">{site.focus[lang]}</p>
     <div class="mt-8 flex flex-wrap gap-3.5">
       <a href="#projects" data-magnetic class="inline-flex min-h-14 items-center gap-2 border-[3px] border-ink bg-blue px-7 text-[17px] font-extrabold text-white transition-transform hover:-translate-y-0.5 hover:bg-ink">{t('hero.viewProjects')} <span aria-hidden="true">↓</span></a>
       <a href={site.cv} download={site.cvFileName} data-magnetic class="inline-flex min-h-14 items-center gap-2 border-[3px] border-ink px-7 text-[17px] font-extrabold transition-transform hover:-translate-y-0.5 hover:bg-ink hover:text-paper">{t('hero.downloadCv')} <span aria-hidden="true">↗</span></a>

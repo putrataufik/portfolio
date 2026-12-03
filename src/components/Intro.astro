@@ -2,7 +2,7 @@
 // Intro terminal saat beranda pertama kali dibuka dalam satu sesi.
 //
 //   guest@putrataufik:~$ whoami
-//   putra taufik — software developer · makassar
+//   putra taufik — full stack developer · makassar
 //
 //   guest@putrataufik:~$ ./portfolio --start
 //   loading fonts ...... [ok]     <- benar-benar menunggu font selesai dimuat (maks 2 detik)
@@ -19,7 +19,7 @@
 import { site } from '../data/site';
 import { projects } from '../data/projects';
 
-const who = `${site.shortName.toLowerCase()} — software developer · ${site.location.split(',')[0].toLowerCase()}`;
+const who = `${site.shortName.toLowerCase()} — full stack developer · ${site.location.split(',')[0].toLowerCase()}`;
 ---
 <div id="intro" class="intro" aria-hidden="true" data-who={who} data-projects={projects.length}>
   <div class="intro-panel">

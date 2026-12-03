@@ -9,8 +9,9 @@ const t = useT(getLang(Astro.currentLocale));
 const categories: Record<SkillCategory, { label: string; bg: string; fg: string }> = {
   frontend: { label: 'Frontend', bg: '#BFD0FF', fg: '#111111' },
   backend: { label: 'Backend', bg: '#2F5BFF', fg: '#FFFFFF' },
-  database: { label: 'Database', bg: '#C8F03C', fg: '#111111' },
-  infra: { label: 'Infra', bg: '#FF8A65', fg: '#111111' },
+  database: { label: 'Database & ORM', bg: '#C8F03C', fg: '#111111' },
+  infra: { label: 'DevOps & Infrastructure', bg: '#FF8A65', fg: '#111111' },
+  ai: { label: 'AI Integration', bg: '#D9C6FF', fg: '#111111' },
 };
 
 // Logo diambil saat build, jadi tidak ada library ikon yang dikirim ke browser

@@ -2,14 +2,14 @@
 export const site = {
   name: "Putra Taufik Syaharuddin",
   shortName: "Putra Taufik",
-  focus: "Web App · Mobile App",
+  focus: { en: "Web Development · Mobile Development", id: "Pengembangan Web · Aplikasi Mobile" },
   location: "Makassar, Indonesia",
   email: "", // contoh: 'halo@putrataufik.dev'
   github: "https://github.com/putrataufik",
   linkedin: "https://www.linkedin.com/in/putrataufik",
   // WhatsApp: kode negara tanpa + dan tanpa 0 di depan. 0812-3456-7890 → '6281234567890'
   whatsapp: "6281294305862",
-  whatsappMessage: "Hi Putra, Saya sudah melihat Portfolio kamu, bisa kita berdiskusi?.",
+  whatsappMessage: { en: "Hi Putra, I've seen your portfolio and would like to discuss a potential opportunity.", id: "Halo Putra, saya sudah melihat portofolio kamu dan ingin berdiskusi lebih lanjut." },
   cv: "/cv.pdf",
   // Gaya kursor di desktop: 'ring' (titik + lingkaran berlabel), 'blend' (lingkaran pembalik warna), 'none' (bawaan browser)
   cursor: "ring" as "ring" | "blend" | "none",
@@ -17,7 +17,7 @@ export const site = {
 };
 
 // Kategori menentukan warna pil. Warnanya diatur di src/components/Skills.astro.
-export type SkillCategory = "frontend" | "backend" | "database" | "infra";
+export type SkillCategory = "frontend" | "backend" | "database" | "infra" | "ai";
 
 // icon = nama logo dari Simple Icons (https://simpleicons.org), ditulis dengan awalan "si"
 // contoh: React → 'siReact', Next.js → 'siNextdotjs'. Kosongkan kalau logonya tidak ada.
@@ -41,18 +41,20 @@ export const skills: {
   { name: "Vite", category: "frontend", icon: "siVite" },
   { name: "PWA", category: "frontend", icon: "siPwa" },
 
+  { name: "TypeScript", category: "frontend", icon: "siTypescript" },
+
   // Backend
   { name: "Node.js", category: "backend", icon: "siNodedotjs" },
   { name: "TypeScript", category: "backend", icon: "siTypescript" },
-  { name: "Express", category: "backend", icon: "siExpress" },
+  { name: "Express.js", category: "backend", icon: "siExpress" },
   { name: "NestJS", category: "backend", icon: "siNestjs" },
   { name: "Java", category: "backend", icon: "siOpenjdk" },
   { name: "Spring Boot", category: "backend", icon: "siSpringboot" },
   { name: "JWT", category: "backend", icon: "siJsonwebtokens" },
   { name: "Swagger", category: "backend", icon: "siSwagger" },
-  { name: "Gemini API", category: "backend", icon: "siGooglegemini" },
-  { name: "OpenAI API", category: "backend" },
-  { name: "Roboflow", category: "backend", icon: "siRoboflow" },
+  { name: "Gemini API", category: "ai", icon: "siGooglegemini" },
+  { name: "OpenAI API", category: "ai" },
+  { name: "Roboflow", category: "ai", icon: "siRoboflow" },
 
   // Database
   { name: "PostgreSQL", category: "database", icon: "siPostgresql" },

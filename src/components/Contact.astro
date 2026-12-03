@@ -3,13 +3,14 @@ import { siWhatsapp, siGithub } from 'simple-icons';
 import { site } from '../data/site';
 import { getLang, useT } from '../i18n';
 
-const t = useT(getLang(Astro.currentLocale));
+const lang = getLang(Astro.currentLocale);
+const t = useT(lang);
 
 const year = new Date().getFullYear();
 
 // Link WhatsApp: di HP langsung membuka aplikasi WA, di laptop membuka WhatsApp Web/Desktop.
 const waLink = site.whatsapp
-  ? `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(site.whatsappMessage)}`
+  ? `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(site.whatsappMessage[lang])}`
   : '';
 const btn = 'inline-flex min-h-14 items-center gap-2.5 px-7 text-[17px] font-extrabold';
 ---
